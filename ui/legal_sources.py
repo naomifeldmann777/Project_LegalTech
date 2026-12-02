@@ -25,6 +25,12 @@ CHECK_LABELS = {"unchanged": ":green[:material/check_circle:] unchanged",  # the
                 "changed": ":orange[:material/warning:] changed",  # the text differs today
                 "missing": ":red[:material/cancel:] no longer in force",  # not in today's version
                 "not_checkable": ":gray[:material/gavel:] court decision"}  # not on Fedlex
+# what happened to one paragraph of a changed source (law_check.paragraph_changes): short words for the
+# title of the box, a full sentence inside it
+CHANGE_WORDS = {"removed": "no longer in force", "added": "added", "reworded": "reworded"}  # e.g. "para. 1bis added"
+CHANGE_SENTENCES = {"removed": "is not in the text in force today.",  # repealed (or, in the demo, not yet in force)
+                    "added": "is new in the text in force today.",  # inserted
+                    "reworded": "is worded differently in the text in force today."}  # amended
 
 
 @st.cache_data(ttl=ONE_DAY, show_spinner=False)  # each Fedlex address is loaded at most once a day
@@ -107,6 +113,8 @@ def show_source(citation_id, places, report, knowledge, demo):
     citation = knowledge["citations"][citation_id]  # from sources.yaml
     check = report.get(citation_id) if report else None  # the check of this source, or None
     title = citation["label"] + (f" · {CHECK_LABELS[check['status']]}" if check else "")  # e.g. "Art. 374 CO · ✓ unchanged"
+    if check and check["changes"]:  # a changed source: say which paragraphs
+        title += ": " + ", ".join(f"{label} {CHANGE_WORDS[kind]}" for label, kind in check["changes"])  # e.g. "para. 1bis added"
     with st.expander(title, expanded=bool(check) and check["status"] in ("changed", "missing")):  # a foldable box
         st.markdown(citation_line(citation_id, knowledge))  # summary and links (the same line as elsewhere)
         st.caption("Used in: " + ", ".join(dict.fromkeys(places)))  # e.g. "Used in: Fixed price, warning W_PRICE"
@@ -127,6 +135,9 @@ def show_check_texts(check, demo):
                     f"of {our_date} your contract is based on):")  # one text is enough
         st.text(check["today_text"])  # the article(s), paragraph by paragraph
     elif status == "changed":  # the text differs
+        if check["changes"]:  # the paragraphs that differ
+            st.warning("  \n".join(f"**{label.capitalize()}** {CHANGE_SENTENCES[kind]}"  # one line per paragraph
+                                   for label, kind in check["changes"]), icon=":material/compare_arrows:")  # orange box
         st.markdown(f"**Text your contract is based on** (version of {our_date}):")  # the contract's basis
         st.text(check["our_text"])  # that text
         st.markdown(f"**Text in force today** (version of {today_date}):")  # the law in force

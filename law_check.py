@@ -8,7 +8,8 @@ What this file is for:
       - the version in force today
     The result per citation:
         unchanged      the cited text is the same in both versions
-        changed        the cited text differs (the clauses based on it should be reviewed)
+        changed        the cited text differs (the clauses based on it should be reviewed); each
+                       paragraph that was removed, added or reworded is named (paragraph_changes)
         missing        the article or paragraph is not in today's version (e.g. repealed)
         not_checkable  a court decision; Fedlex holds only statutes
 
@@ -147,13 +148,25 @@ def _article(element):
 
 
 def _plain_text(element):
-    """Return all text inside an element, leaving out footnotes (<authorialNote>)."""
-    parts = [element.text or ""]  # text before the first child
+    """Return all text inside an element, leaving out footnotes (<authorialNote>).
+
+    Each list entry (<item>, e.g. "a. ...", "b. ...") starts on a new line, so the
+    entries are not glued together ("haben:a. Mängel ...").
+    """
+    parts = [_spaces(element.text)]  # text before the first child
     for child in element:  # each child, in order
-        if _local(child.tag) != "authorialNote":  # not a footnote
+        name = _local(child.tag)  # e.g. "p", "item" or "authorialNote"
+        if name == "item":  # a list entry
+            parts.append("\n")  # starts on a new line
+        if name != "authorialNote":  # not a footnote
             parts.append(_plain_text(child))  # its text
-        parts.append(child.tail or "")  # text after the child (also after a footnote)
+        parts.append(_spaces(child.tail))  # text after the child (also after a footnote)
     return "".join(parts)  # everything together
+
+
+def _spaces(text):
+    """Return a piece of XML text with every line break and tab turned into a space ("" for None)."""
+    return re.sub(r"\s+", " ", text or "")  # only the list entries may start a new line (see _plain_text)
 
 
 def _local(tag):
@@ -162,8 +175,9 @@ def _local(tag):
 
 
 def _clean(text):
-    """Return text with single spaces only (line breaks and indentation in the XML file removed)."""
-    return " ".join(text.split())  # "  Ist der\n Preis " -> "Ist der Preis"
+    """Return text with single spaces only; the line breaks of list entries are kept, empty lines removed."""
+    lines = (" ".join(line.split()) for line in text.split("\n"))  # "  Ist der   Preis " -> "Ist der Preis"
+    return "\n".join(line for line in lines if line)  # e.g. "1bis Die Frist ... haben:\na. Mängel ...;\nb. Mängel ..."
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +189,15 @@ def cited_text(articles, citation):
 
     Examples: article "374" -> "Art. 374\\nIst der Preis ..."; article "366", paragraph "2" -> "Art. 366\\n2 Lässt ..."
     """
-    texts = []  # one text per article
+    return _joined(_cited_parts(articles, citation))  # the cited paragraphs as one text
+
+
+def _cited_parts(articles, citation):
+    """Return the cited paragraphs per article: [(heading, [(number, text), ...]), ...], or None if one is missing.
+
+    Example: article "366", paragraph "2" -> [("Art. 366", [("2", "2 Lässt ...")])]
+    """
+    parts = []  # one entry per article
     for number in _article_numbers(citation["article"]):  # e.g. ["107", "108"] for "107-108"
         article = articles.get(_article_id(number))  # the article in the XML file
         if article is None:  # not in this version
@@ -183,8 +205,15 @@ def cited_text(articles, citation):
         lines = _cited_lines(article["lines"], citation.get("paragraph"))  # the cited paragraphs
         if lines is None:  # a cited paragraph is not in this version
             return None  # missing
-        texts.append("\n".join([article["heading"]] + lines))  # heading, then the paragraphs
-    return "\n\n".join(texts)  # the articles, separated by an empty line
+        parts.append((article["heading"], lines))  # heading and paragraphs of this article
+    return parts  # e.g. [("Art. 366", [("2", "2 Lässt ...")])]
+
+
+def _joined(parts):
+    """Return the cited parts as one text: heading, then the paragraphs; articles separated by an empty line."""
+    if parts is None:  # an article or paragraph is missing
+        return None  # stays missing
+    return "\n\n".join("\n".join([heading] + [text for _, text in lines]) for heading, lines in parts)  # one text
 
 
 def _article_numbers(spec):
@@ -205,18 +234,18 @@ def _article_id(number):
 
 
 def _cited_lines(lines, paragraph):
-    """Return the lines of the cited paragraphs ("2" or a range "1-3"); all lines if no paragraph is given."""
+    """Return the cited paragraphs as (number, text) pairs ("2" or a range "1-3"); all if no paragraph is given."""
     if paragraph is None:  # the whole article
-        return [text for _, text in lines]  # every line
+        return list(lines)  # every paragraph
     numbered = [(number, text) for number, text in lines if number]  # paragraphs with a number
     if not numbered:  # the article has a single unnumbered paragraph
-        return [text for _, text in lines]  # the whole text
+        return list(lines)  # the whole text
     match = re.fullmatch(r"(\d+)-(\d+)", paragraph)  # a range?
     if match:  # e.g. "1-3": also "1bis" belongs to it
         low, high = int(match.group(1)), int(match.group(2))  # the limits
-        chosen = [text for number, text in numbered if low <= _number_part(number) <= high]  # inside the range
+        chosen = [(number, text) for number, text in numbered if low <= _number_part(number) <= high]  # in the range
     else:  # one paragraph, e.g. "2"
-        chosen = [text for number, text in numbered if number == paragraph]  # exactly that one
+        chosen = [(number, text) for number, text in numbered if number == paragraph]  # exactly that one
     return chosen or None  # None if the cited paragraph does not exist
 
 
@@ -231,10 +260,12 @@ def _number_part(number):
 # ---------------------------------------------------------------------------
 
 def check_citations(citation_ids, knowledge, today, fetch=download):
-    """Return the check of every citation: {citation_id: {status, our_text, today_text, our_version, today_version}}.
+    """Return the check of every citation:
+    {citation_id: {status, changes, our_text, today_text, our_version, today_version}}.
 
-    our_version / today_version are the start dates of the two versions compared; for a court
-    decision every value except the status is None. fetch(url) -> bytes loads an address
+    changes lists what differs paragraph by paragraph when the status is "changed" (see
+    paragraph_changes), otherwise it is []. our_version / today_version are the start dates of
+    the two versions compared; for a court decision they and the texts are None. fetch(url) -> bytes loads an address
     (download by default; app.py passes a cached version, the tests fixed example data).
     today is normally the real date; the app's demo passes another day to simulate a change in the law.
     """
@@ -245,17 +276,55 @@ def check_citations(citation_ids, knowledge, today, fetch=download):
         citation = knowledge["citations"][citation_id]  # from sources.yaml
         eli = act_eli(knowledge["sources"][citation["source"]])  # the law on Fedlex, or None
         if eli is None or citation.get("url"):  # a court decision (it has its own link) or no Fedlex law
-            report[citation_id] = {"status": "not_checkable", "our_text": None, "today_text": None,
+            report[citation_id] = {"status": "not_checkable", "changes": [], "our_text": None, "today_text": None,
                                    "our_version": None, "today_version": None}  # nothing to compare
             continue  # next citation
         if citation["source"] not in laws:  # this law is not loaded yet
             laws[citation["source"]] = _load_law(eli, basis_day, today, fetch)  # both versions
         law = laws[citation["source"]]  # the two versions
-        our_text = cited_text(law["our_articles"], citation)  # the text the project is based on
-        today_text = cited_text(law["today_articles"], citation)  # the text in force today
-        report[citation_id] = {"status": _status(our_text, today_text), "our_text": our_text, "today_text": today_text,
+        our_parts = _cited_parts(law["our_articles"], citation)  # the paragraphs the project is based on
+        today_parts = _cited_parts(law["today_articles"], citation)  # the paragraphs in force today
+        our_text, today_text = _joined(our_parts), _joined(today_parts)  # the same as one text each
+        status = _status(our_text, today_text)  # unchanged, changed or missing
+        changes = paragraph_changes(our_parts, today_parts) if status == "changed" else []  # what differs
+        report[citation_id] = {"status": status, "changes": changes, "our_text": our_text, "today_text": today_text,
                                "our_version": law["our_version"], "today_version": law["today_version"]}  # result
     return report  # e.g. {"CO_374": {"status": "unchanged", ...}}
+
+
+def paragraph_changes(our_parts, today_parts):
+    """Return what differs between the two versions of a cited text, paragraph by paragraph: [(label, kind), ...].
+
+    kind: "removed" (not in the text in force today), "added" (new in the text in force today)
+    or "reworded" (in both, but worded differently). label: "para. 1bis"; "text" for an
+    article without paragraph numbers; with the article in front ("Art. 108 para. 2") if
+    the citation covers several articles.
+    Example (Art. 367, basis 2026-10-01, today simulated as 2025-10-01): [("para. 1bis", "removed")]
+    """
+    several = len(our_parts) > 1  # a citation such as Art. 107-109
+    ours = _by_paragraph(our_parts, several)  # {label: text} of the basis
+    todays = _by_paragraph(today_parts, several)  # {label: text} in force today
+    changes = []  # filled below, in the order of the paragraphs
+    for label, text in ours.items():  # each paragraph of the basis
+        if label not in todays:  # gone today
+            changes.append((label, "removed"))  # e.g. repealed
+        elif todays[label] != text:  # still there, other words
+            changes.append((label, "reworded"))  # e.g. amended
+    changes += [(label, "added") for label in todays if label not in ours]  # new paragraphs
+    return changes  # e.g. [("para. 1bis", "removed")]
+
+
+def _by_paragraph(parts, several):
+    """Return {label: text} of the cited paragraphs, e.g. {"para. 1": "1 Nach ...", "para. 2": "2 Jeder ..."}."""
+    texts = {}  # filled below
+    for heading, lines in parts:  # each article
+        for index, (number, text) in enumerate(lines, start=1):  # each paragraph, counted from 1
+            if number:  # a numbered paragraph
+                label = f"para. {number}"  # e.g. "para. 1bis"
+            else:  # an article without paragraph numbers
+                label = "text" if len(lines) == 1 else f"text {index}"  # usually a single block of text
+            texts[f"{heading} {label}" if several else label] = text  # e.g. "Art. 108 para. 2"
+    return texts  # in the order of the law
 
 
 def _load_law(eli, basis_day, today, fetch):

@@ -2,7 +2,8 @@
 
 What this file is for:
     It checks that law_check.py finds the right law, the right version, the right article and
-    paragraph, leaves out footnotes, and reports unchanged / changed / missing / not_checkable.
+    paragraph, leaves out footnotes, keeps list entries (a., b.) on their own lines, reports
+    unchanged / changed / missing / not_checkable, and names each removed, added or reworded paragraph.
 How it works:
     The real network access is replaced by fake_fetch(): it answers the version query with a
     fixed list of versions and each XML address with a small example law text, written in
@@ -17,8 +18,8 @@ from urllib.parse import unquote  # reads the query inside an address
 import pytest  # the test framework
 
 from data_loader import load_knowledge  # the real knowledge base (citations and sources)
-from law_check import (FedlexError, act_eli, check_citations, cited_text, download, read_articles,  # module under test
-                       SPARQL_URL, version_on)  # the address of the version query
+from law_check import (FedlexError, act_eli, check_citations, cited_text, download, paragraph_changes,  # under test
+                       read_articles, SPARQL_URL, version_on)  # SPARQL_URL: the address of the version query
 
 TODAY = date(2026, 11, 13)  # a fixed "today", so the tests never depend on the real date
 CO = "https://fedlex.data.admin.ch/eli/cc/27/317_321_377"  # the Code of Obligations on Fedlex
@@ -26,16 +27,19 @@ AKN = "http://docs.oasis-open.org/legaldocml/ns/akn/3.0"  # the XML namespace Fe
 
 
 def law_xml(art_163_para_3="Übermässig hohe Konventionalstrafen hat der Richter nach seinem Ermessen herabzusetzen.",
-            with_art_374=True, footnote="AS 1911 317"):
+            with_art_374=True, footnote="AS 1911 317", with_art_163_para_2=False):
     """Return a small example law in Fedlex's XML format; the arguments change one detail per version."""
     art_374 = ('<article eId="art_374"><num><b>Art. 374</b></num><paragraph eId="art_374/para"><content>'
                '<p>Ist der Preis zum voraus nicht bestimmt worden, so wird er festgesetzt.</p>'
                '</content></paragraph></article>') if with_art_374 else ""  # may be left out ("repealed")
+    art_163_para_2 = ('<paragraph eId="art_163/para_2"><num>2</num><content><p> Die Strafe ist geschuldet.</p>'
+                      '</content></paragraph>') if with_art_163_para_2 else ""  # may be added ("inserted")
     return (f'<akomaNtoso xmlns="{AKN}"><act><body><level eId="lvl_1">'  # articles sit deep inside levels
             f'{art_374}'
             '<article eId="art_163"><num><b>Art. 163</b></num>'
             '<paragraph eId="art_163/para_1"><num>1</num><content><p> Die Konventionalstrafe kann '
             f'in beliebiger Höhe bestimmt werden.<authorialNote><p>{footnote}</p></authorialNote></p></content></paragraph>'
+            f'{art_163_para_2}'
             '<paragraph eId="art_163/para_3"><num>3</num><content><p> '
             f'{art_163_para_3}</p></content></paragraph></article>'
             '<article eId="art_40_a"><num><b>Art. 40</b><i>a</i></num><paragraph eId="art_40_a/para_1"><num>1</num>'
@@ -98,6 +102,18 @@ def test_only_the_cited_paragraph_is_returned():
     assert cited_text(articles, {"article": "40a", "paragraph": None}).startswith("Art. 40a")  # letter article
 
 
+def test_list_entries_start_a_new_line():
+    """A paragraph with a list (a., b.) keeps each entry on its own line instead of gluing them together."""
+    xml = (f'<akomaNtoso xmlns="{AKN}"><article eId="art_367"><num><b>Art. 367</b></num>'
+           '<paragraph eId="art_367/para_1_bis"><num>1bis</num><content><blockList>'
+           '<listIntroduction> Dasselbe gilt für:</listIntroduction>'
+           '<item><num>a. </num><p>bewegliche Werke;</p></item>'
+           '<item><num>b. </num><p>Pläne.<authorialNote><p>\n\t\tEingefügt 2026.</p></authorialNote></p></item>'
+           '</blockList></content></paragraph></article></akomaNtoso>').encode("utf-8")  # like Art. 367 para. 1bis
+    text = read_articles(xml)["art_367"]["lines"][0][1]  # the paragraph's text
+    assert text == "1bis Dasselbe gilt für:\na. bewegliche Werke;\nb. Pläne."  # one line per entry, no footnote
+
+
 # ---------------------------------------------------------------------------
 # The check
 # ---------------------------------------------------------------------------
@@ -120,6 +136,24 @@ def test_a_changed_paragraph_is_reported_with_both_texts(knowledge):
     assert "nach seinem Ermessen" in report["CO_163"]["our_text"]  # the old text
     assert "werden herabgesetzt" in report["CO_163"]["today_text"]  # the new text
     assert report["CO_163"]["today_version"] == date(2026, 11, 1)  # compared with the version in force today
+    assert report["CO_163"]["changes"] == [("para. 3", "reworded")]  # names the paragraph that differs
+    assert report["CO_374"]["changes"] == []  # nothing to name for an unchanged text
+
+
+def test_an_added_or_removed_paragraph_is_named(knowledge):
+    """A paragraph that exists in only one of the two versions is named as added or removed."""
+    added = fake_fetch({"2026-10-01": law_xml(), "2026-11-01": law_xml(with_art_163_para_2=True)})  # para. 2 new
+    assert check_citations(["CO_163"], knowledge, TODAY, added)["CO_163"]["changes"] == [("para. 2", "added")]
+    removed = fake_fetch({"2026-10-01": law_xml(with_art_163_para_2=True), "2026-11-01": law_xml()})  # para. 2 gone
+    report = check_citations(["CO_163"], knowledge, TODAY, removed)["CO_163"]  # the check
+    assert report["status"] == "changed" and report["changes"] == [("para. 2", "removed")]  # still "changed"
+
+
+def test_changes_in_a_citation_of_several_articles_name_the_article():
+    """For a citation such as Art. 107-109 the label also says which article, e.g. "Art. 108 para. 1"."""
+    ours = [("Art. 107", [("1", "1 Alt.")]), ("Art. 108", [("1", "1 Alt.")])]  # basis
+    today = [("Art. 107", [("1", "1 Alt.")]), ("Art. 108", [("1", "1 Neu.")])]  # Art. 108 amended
+    assert paragraph_changes(ours, today) == [("Art. 108 para. 1", "reworded")]  # with the article
 
 
 def test_a_future_version_is_ignored(knowledge):
