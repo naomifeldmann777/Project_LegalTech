@@ -149,7 +149,8 @@ def test_unknown_citation_is_reported(data_copy):
 
 def test_unknown_citation_of_a_rule_case_is_reported(data_copy):
     """A case of a rule citing an ID that is not in sources.yaml is reported, with the case number."""
-    break_file(data_copy, "rules.yaml", "citations: [BGE_115_II_460, BGER_4A_15_2011]", "citations: [BGE_999]")  # unknown ID
+    break_file(data_copy, "rules.yaml", "citations: [CO_374, CO_375, BGE_115_II_460, BGER_4A_15_2011]",
+               "citations: [BGE_999]")  # unknown ID
     assert "W_PRICE, case 1: unknown citation 'BGE_999'" in error_message(data_copy)  # clear message
 
 

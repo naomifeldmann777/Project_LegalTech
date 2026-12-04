@@ -164,6 +164,17 @@ def test_amounts_for_no_milestones():
     assert milestone_amounts(Decimal("1000"), []) == []  # empty in, empty out
 
 
+def test_amounts_with_more_than_28_digits_do_not_crash():
+    """Bug found while testing: a 28-digit price made rounding to cents fail (decimal.InvalidOperation).
+
+    Money maths now uses enough digits, so the split stays exact and the amount can be printed.
+    """
+    price = Decimal("1" + "0" * 27)  # CHF 10^27: 28 digits before the point, 30 with the cents
+    first, second = milestone_amounts(price, [Decimal("50"), Decimal("50")])  # no exception
+    assert first + second == price and first == price / 2  # exact halves
+    assert format_chf(price) == "1," + ",".join(["000"] * 9) + ".00"  # printed with every digit
+
+
 # ---------------------------------------------------------------------------
 # 3. Derived texts (handoff App. D, law packet page 7)
 # ---------------------------------------------------------------------------

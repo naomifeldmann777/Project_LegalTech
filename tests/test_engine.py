@@ -298,6 +298,16 @@ def test_r_pay_valid_schedules(knowledge):
     assert run(knowledge, payment_type="milestones", milestones=[row("100")])["errors"] == []  # 1 row
 
 
+def test_very_large_amounts_do_not_crash_the_engine(knowledge):
+    """Bug found while testing: a 28-digit price with milestones, or a huge penalty, crashed the app."""
+    huge = Decimal("1" + "0" * 27)  # CHF 10^27
+    result = run(knowledge, contract_price=huge, payment_type="milestones", milestones=[row("50"), row("50")])
+    assert result["can_generate"] is True  # no exception, and the schedule is valid
+    result = run(knowledge, completion_date=date(2027, 3, 31), completion_definition="Bathroom ready for use",
+                 delay_penalty=True, penalty_amount=huge, penalty_period="day")  # a huge penalty per day
+    assert result["can_generate"] is True  # the clause is filled without an exception
+
+
 @pytest.mark.parametrize(  # one invalid schedule per case
     "rows",  # name of the value
     [  # the cases (each one is invalid for exactly one reason where possible)
@@ -524,20 +534,20 @@ def test_payment_clauses_cite_no_court_decision(knowledge):
 
 
 def test_case_citations_only_appear_on_their_own_case(knowledge):
-    """W_PRICE: the decisions on estimates are shown at the estimate warning, not at the advance warning."""
+    """W_PRICE: each case shows its own legal basis (estimate: CO 374-375 and decisions; advance: CO 372)."""
     result = run(knowledge, price_type="estimate", estimate_basis="Hourly rates", payment_type="milestones",
                  milestones=[row("20", advance=True), row("80")])  # both W_PRICE cases fire
     estimate, advance = [w for w in result["warnings"] if w["rule_id"] == "W_PRICE"]  # in the order of rules.yaml
-    assert estimate["citations"] == ["CO_374", "CO_375", "BGE_115_II_460", "BGER_4A_15_2011"]  # rule's plus the case's
-    assert advance["citations"] == ["CO_374", "CO_375"]  # only the rule's own
+    assert estimate["citations"] == ["CO_374", "CO_375", "BGE_115_II_460", "BGER_4A_15_2011"]  # the estimate case
+    assert advance["citations"] == ["CO_372"]  # payment on delivery is the rule an advance departs from
 
 
 def test_r_price_decision_only_at_the_missing_estimate_basis(knowledge):
-    """R_PRICE: 4A_15/2011 is shown at the missing estimate basis, not at a price that is not positive."""
+    """R_PRICE: each case shows its own legal basis (price not positive: CO 363; missing estimate basis: CO 374, 4A_15/2011)."""
     result = run(knowledge, price_type="estimate", estimate_basis="", contract_price=Decimal("0"))  # both cases fire
     entries = {e["field"]: e for e in result["errors"] if e["rule_id"] == "R_PRICE"}  # by question
-    assert entries["contract_price"]["citations"] == ["CO_374"]  # only the rule's own
-    assert entries["estimate_basis"]["citations"] == ["CO_374", "BGER_4A_15_2011"]  # rule's plus the case's
+    assert entries["contract_price"]["citations"] == ["CO_363"]  # a contract for work is made against remuneration
+    assert entries["estimate_basis"]["citations"] == ["CO_374", "BGER_4A_15_2011"]  # the estimate case
 
 
 # ---------------------------------------------------------------------------

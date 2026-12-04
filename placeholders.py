@@ -26,13 +26,17 @@ Which documents it implements:
     - Decisions D10 (derived placeholders), D35 (formats), D36 (one line per milestone)
 """
 
-from decimal import Decimal, ROUND_HALF_UP  # exact money maths; ROUND_HALF_UP = normal rounding (0.005 -> 0.01)
+from decimal import Decimal, ROUND_HALF_UP, localcontext  # exact money maths; ROUND_HALF_UP = normal rounding (0.005 -> 0.01)
 
 from data_loader import PLACEHOLDER_PATTERN  # the pattern that finds {name}; defined once, in data_loader.py
 
 
 CENT = Decimal("0.01")  # the smallest money unit we keep: one cent (Rappen)
 HUNDRED = Decimal("100")  # turns a percentage into a share: 20 % of a price = price * 20 / 100
+# digits Decimal may use for money maths. Python's default is 28: rounding a larger amount to cents raised
+# decimal.InvalidOperation and the app crashed. 400 digits hold any number the app's input fields can give
+# (about 1.8e308) plus the cents, so rounding never fails.
+MONEY_DIGITS = 400
 
 # month names for dates like "31 December 2027" (D35); written out here so the
 # result does not depend on the language settings of the computer
@@ -52,7 +56,8 @@ def format_chf(amount):
     "CHF" itself is already written in the clause texts, so it is not added here.
     Example: format_chf(Decimal("100000")) -> "100,000.00"
     """
-    rounded = amount.quantize(CENT, rounding=ROUND_HALF_UP)  # round to cents (half-up), e.g. 10.005 -> 10.01
+    with localcontext(prec=MONEY_DIGITS):  # enough digits, so a very large amount can still be rounded
+        rounded = amount.quantize(CENT, rounding=ROUND_HALF_UP)  # round to cents (half-up), e.g. 10.005 -> 10.01
     return f"{rounded:,.2f}"  # "," = thousands separator, ".2f" = always 2 decimals
 
 
@@ -108,11 +113,12 @@ def milestone_amounts(price, percents):
              -> [Decimal("50000.00"), Decimal("49999.99")]
     """
     amounts = []  # the instalments, filled below
-    for percent in percents[:-1]:  # every percentage except the last one
-        share = price * percent / HUNDRED  # the exact share, e.g. 99999.99 * 50 / 100 = 49999.995
-        amounts.append(share.quantize(CENT, rounding=ROUND_HALF_UP))  # rounded to cents: 50000.00
-    if percents:  # at least one milestone exists
-        amounts.append(price - sum(amounts, Decimal("0")))  # the last instalment = what is left of the price
+    with localcontext(prec=MONEY_DIGITS):  # enough digits, so the shares of a very large price stay exact
+        for percent in percents[:-1]:  # every percentage except the last one
+            share = price * percent / HUNDRED  # the exact share, e.g. 99999.99 * 50 / 100 = 49999.995
+            amounts.append(share.quantize(CENT, rounding=ROUND_HALF_UP))  # rounded to cents: 50000.00
+        if percents:  # at least one milestone exists
+            amounts.append(price - sum(amounts, Decimal("0")))  # the last instalment = what is left of the price
     return amounts  # one amount per percentage, in the same order
 
 
