@@ -462,7 +462,7 @@ def build_template():
     add_control(doc, "{%p if deadline_clause %}")  # with a binding date
     add_text(doc, "{{ deadline_clause }}")  # slot: DEADLINE_FIXED
     add_control(doc, "{%p else %}")  # without a binding date (then there is no penalty either: R_PEN_01)
-    # team draft, NOT YET APPROVED by the law student: only states what was not agreed, no legal consequence
+    # only states what was not agreed, no legal consequence
     add_text(doc, "No binding completion date and no delay penalty have been agreed.")
     add_control(doc, "{%p endif %}")  # end of the condition
     add_control(doc, "{%p if penalty_clause %}")  # only with a delay penalty; otherwise the paragraph is left out

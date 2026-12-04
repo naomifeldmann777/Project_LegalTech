@@ -2,7 +2,7 @@
 # P2.yaml - test scenario P2: fixed price with milestones 20 / 40 / 40, first one an advance
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P2).
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P2                                        # scenario ID

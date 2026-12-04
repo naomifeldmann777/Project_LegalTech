@@ -23,7 +23,7 @@
 #   - Diagrams PDF chapter 8: ER entity PARAMETER
 # Decisions used (IDs from the team's decision list): D2, D13, D14, D15, D16, D22, D30.
 # Topics 2-5: fields and question texts from App. B and the note sheets. The answer
-#   labels and help texts of topics 2-5 are team drafts, NOT YET APPROVED by the law student.
+#   labels and help texts of topics 2-5 were written by the team and approved by the law student.
 # Left out on purpose (team decision, to keep the prototype simple): client_owns_site,
 #   contract_conclusion_channel and personal_contract_required. App. B lists them as "Always",
 #   but they never change the contract text; rule W_CONTEXT is left out with them.
@@ -36,15 +36,15 @@
 # Questionnaire sections: the blocks of the questionnaire, in this order.
 # -----------------------------------------------------------------------------
 # Each section is one step of the app. "intro" is the short sentence shown under the
-# step's heading (optional key; team drafts, describing the step, not the law).
+# step's heading (optional key; it describes the step, not the law).
 # "explanation" (optional) is a longer text for the Contractor, shown in a blue info box
-# at the top of the step (wording from the legal documents, marked as draft where it is one).
+# at the top of the step (wording from the legal documents).
 sections:
   - id: scope                                 # section ID; the fields below point to it
     title: "Scope check"                      # heading shown in the app (diagrams PDF ch. 1, step 1)
     intro: "First, check that this contract is one the prototype supports."
   - id: parties_works                         # parties, site, Works and annexes
-    title: "Parties and Works"                # proposed heading
+    title: "Parties and Works"                # heading shown in the app
     intro: "Who the parties are, where the Works are carried out and what must be delivered."
   - id: price_payment                         # topic 1
     title: "Price and payment"                # topic name from handoff note sheet 1
@@ -55,7 +55,7 @@ sections:
   - id: acceptance_defects                    # topic 3
     title: "Acceptance and defects"           # topic name from handoff note sheet 3
     intro: "Where the Client sends defect notices. The protected defect rules are fixed and cannot be changed here."
-    # "Explanation shown to the Contractor (draft)" from the legal documents, word for word; NOT YET APPROVED
+    # "Explanation shown to the Contractor" from the legal documents, word for word
     explanation: >-
       For building works the law fixes three points that this contract cannot change: the Client has
       60 days to notify defects, you must repair defects free of charge unless the cost is excessive,
@@ -70,7 +70,7 @@ sections:
     title: "Termination"                      # topic name from handoff note sheet 5
     intro: "Whether the contract adds termination grounds to the statutory baseline."
   - id: signature                             # who signs for the Contractor
-    title: "Signature"                        # proposed heading
+    title: "Signature"                        # heading shown in the app
     intro: "Who signs the contract for the Contractor."
 
 # -----------------------------------------------------------------------------
@@ -109,7 +109,7 @@ fields:
     question: "Is this work on an immovable residential building in Switzerland?"  # App. B
     allowed_values:                           # the answers the user can choose (enum fields only)
       - value: immovable_residential_building # stored value, copied from App. B (the only supported one)
-        label: "Immovable residential building works in Switzerland"  # text shown in the app; proposed, words taken from the law packet Task 3 help text
+        label: "Immovable residential building works in Switzerland"  # text shown in the app; words taken from the law packet Task 3 help text
       - value: other                          # stored value, decision D14 / law packet Task 4
         label: "Other work or unsure about the category"  # copied from law packet Task 4
     help_text: "Choose the type of work. This prototype supports immovable residential building works in Switzerland only. Choosing Other does not assess another type of contract."  # law packet Task 3
@@ -127,13 +127,13 @@ fields:
 
   # ===== Section "Parties and Works" ==========================================
   # App. B gives one question for all party fields ("Who are the parties and what
-  # result must be delivered?"), so each field below has a short proposed label.
+  # result must be delivered?"), so each field below has a short label.
 
   # --- client_name (App. B) ---------------------------------------------------
   - id: client_name                           # field ID; also {{ client_name }} in the skeleton
     section: parties_works                    # questionnaire section
     type: text                                # one line of text
-    question: "Client name"                   # proposed label
+    question: "Client name"                   # short label shown in the app
     help_text: "Enter the full legal name of the person ordering and paying for the Works."  # law packet Task 3
     required: true                            # always required
 
@@ -141,7 +141,7 @@ fields:
   - id: client_address                        # field ID; the law packet calls it "addresses.client"
     section: parties_works                    # questionnaire section
     type: long_text                           # several lines (street, postcode, town)
-    question: "Client address"                # proposed label
+    question: "Client address"                # short label shown in the app
     help_text: "Enter the Client postal address. The Works site may be elsewhere."  # law packet Task 3 ("addresses.client")
     required: true                            # always required
 
@@ -149,7 +149,7 @@ fields:
   - id: contractor_name                       # field ID
     section: parties_works                    # questionnaire section
     type: text                                # one line of text
-    question: "Contractor name"               # proposed label
+    question: "Contractor name"               # short label shown in the app
     help_text: "Enter the Contractor legal name. A company name and the name of the person signing for it may differ."  # law packet Task 3
     required: true                            # always required
 
@@ -157,7 +157,7 @@ fields:
   - id: contractor_address                    # field ID; the law packet calls it "addresses.contractor"
     section: parties_works                    # questionnaire section
     type: long_text                           # several lines
-    question: "Contractor address"            # proposed label
+    question: "Contractor address"            # short label shown in the app
     help_text: "Enter the Contractor postal address. Keep the Client address separate."  # law packet Task 3 ("addresses.contractor")
     required: true                            # always required
 
@@ -196,15 +196,15 @@ fields:
     columns:                                  # the columns of each row (list fields only)
       - id: title                             # column ID
         type: text                            # data type of the column
-        question: "Title"                     # proposed column label
+        question: "Title"                     # column label shown in the app
         required: true                        # law packet Task 5: non-empty title
       - id: date                              # column ID
         type: date                            # law packet Task 5: ISO date
-        question: "Date"                      # proposed column label
+        question: "Date"                      # column label shown in the app
         required: true                        # every listed annex needs a date
       - id: revision                          # column ID
         type: text                            # revision identifier, e.g. "A"
-        question: "Revision"                  # proposed column label
+        question: "Revision"                  # column label shown in the app
         default: "Original"                   # value filled in for a new row (optional key)
         help_text: "Use Original where no revision identifier exists."  # adapted from law packet Task 5
         required: true                        # every listed annex needs a revision
@@ -232,8 +232,8 @@ fields:
     question: "What is the fixed total or approximate estimate?"  # App. B; shown while price_type is not answered
     question_depends_on: price_type           # App. B: "Label changes with price_type" (optional key)
     question_variants:                        # question shown for each answer of price_type
-      fixed: "What is the fixed total?"       # proposed: first half of the App. B question
-      estimate: "What is the approximate estimate?"  # proposed: second half of the App. B question
+      fixed: "What is the fixed total?"       # first half of the App. B question
+      estimate: "What is the approximate estimate?"  # second half of the App. B question
     help_text: "Enter the fixed total or approximate estimated total in CHF. Include applicable VAT when VAT is charged. The prototype requires a positive amount; this is a product rule."  # law packet Task 3
     required: true                            # missing = R_REQUIRED; zero or negative = R_PRICE (D16)
 
@@ -278,7 +278,7 @@ fields:
   - id: milestones                            # field ID
     section: price_payment                    # questionnaire section
     type: list                                # a table: one row per milestone
-    question: "Payment milestones"            # proposed label (App. B only lists the columns)
+    question: "Payment milestones"            # label shown in the app (App. B only lists the columns)
     help_text: "List the payment stages in order. Percentages must total exactly 100. Under an estimate, scheduled amounts are provisional payments on account of the final price."  # law packet Task 3
     active_when: {field: payment_type, op: equals, value: milestones}  # only shown for milestone payments
     required: true                            # at least one row while active (D22)
@@ -286,28 +286,28 @@ fields:
     columns:                                  # the 5 columns of App. B "Milestone records"
       - id: name                              # column ID (App. B)
         type: text                            # non-empty text
-        question: "Name"                      # proposed column label
+        question: "Name"                      # column label shown in the app
         help_text: "Use a short identifiable stage name, for example Roofing completed."  # law packet Task 3
         required: true                        # App. B: non-empty
       - id: trigger                           # column ID (App. B)
         type: text                            # non-empty text
-        question: "Trigger"                   # proposed column label
+        question: "Trigger"                   # column label shown in the app
         help_text: "Describe an observable event that makes this instalment payable. For pre-performance funding, state explicitly that payment is required before the corresponding work starts."  # law packet Task 3
         required: true                        # App. B: non-empty
       - id: percent                           # column ID (App. B)
         type: decimal_percent                 # App. B: > 0 and <= 100; all rows total exactly 100
         decimals: 2                           # up to 2 decimal places, e.g. 33.33 (D22)
-        question: "Percent"                   # proposed column label
+        question: "Percent"                   # column label shown in the app
         help_text: "Enter the share of the schedule base. Each percentage must be positive and all rows must total exactly 100. Cent allocation must also produce positive payments."  # law packet Task 3
         required: true                        # every row needs a percentage
       - id: invoice_due_days                  # column ID (App. B)
         type: integer                         # App. B: non-negative whole number
-        question: "Invoice due days"          # proposed column label
+        question: "Invoice due days"          # column label shown in the app
         help_text: "Enter a non-negative whole number of calendar days after invoice receipt. Payment is due only after both this period and the stated trigger are satisfied. Zero adds no invoice waiting period."  # law packet Task 3
         required: true                        # every row needs a number (0 is allowed)
       - id: advance                           # column ID (App. B)
         type: boolean                         # starts unanswered (None); false is a valid answer
-        question: "Advance payment?"          # proposed column label
+        question: "Advance payment?"          # column label shown in the app
         help_text: "Does this instalment become payable before its corresponding work is performed? This differs from an estimated-price interim payment on account of the final price."  # law packet Task 3
         required: true                        # law packet Task 9: advance must be answered
 
@@ -317,7 +317,7 @@ fields:
   - id: building_permit_status                # field ID; W_PERMIT warns unless the permit is granted and final
     section: completion_penalty               # questionnaire section: the permit moves the completion date
     type: enum                                # one answer from the list below
-    question: "What is the status of the building permit for these Works?"  # team draft, NOT YET APPROVED
+    question: "What is the status of the building permit for these Works?"  # question shown in the app
     allowed_values:                           # proposal A: the four answers, word for word
       - value: granted_final                  # stored value (proposal A)
         label: "Granted and final"            # proposal A
@@ -327,7 +327,7 @@ fields:
         label: "Not required for these Works"  # proposal A
       - value: unsure                         # stored value (proposal A)
         label: "Unsure"                       # proposal A
-    # team draft from proposal A ("Building permit"), NOT YET APPROVED by the law student
+    # help text based on proposal A ("Building permit")
     help_text: "In Switzerland the building owner, here the Client, normally applies for the building permit. Building without a final permit can lead to a stop order, a fine and an order to restore the previous state under cantonal building law."
     required: true                            # proposal A: required in every contract
 
@@ -336,7 +336,7 @@ fields:
     section: completion_penalty               # questionnaire section
     type: date                                # App. B: date or null
     question: "By what binding date must the Works be complete and ready for delivery?"  # App. B
-    help_text: "Leave empty if no binding completion date is agreed. A delay penalty needs a binding date."  # team draft from App. B and C
+    help_text: "Leave empty if no binding completion date is agreed. A delay penalty needs a binding date."  # based on App. B and C
     required: false                           # App. B: optional; R_PEN_01 reports it when a penalty is chosen
 
   # --- completion_definition (App. B) -----------------------------------------
@@ -372,9 +372,9 @@ fields:
     question: "Use a day or week rate?"       # App. B
     allowed_values:                           # App. B: day / week
       - value: day                            # stored value
-        label: "Per calendar day"             # team draft from the App. D penalty_period_text wording
+        label: "Per calendar day"             # based on the App. D penalty_period_text wording
       - value: week                           # stored value
-        label: "Per calendar week"            # team draft from the App. D penalty_period_text wording
+        label: "Per calendar week"            # based on the App. D penalty_period_text wording
     active_when: {field: delay_penalty, op: equals, value: true}  # App. B: "delay_penalty = true"
     required: true                            # required while active
     checked_by: R_PEN_02                      # a missing period is reported by R_PEN_02 (D16)
@@ -385,7 +385,7 @@ fields:
     type: decimal_percent                     # App. B: decimal percent or null
     decimals: 2                               # up to 2 decimal places
     question: "What maximum percentage applies?"  # App. B
-    help_text: "Leave empty for no contractual maximum. 0 does not mean no maximum. No statutory safe percentage exists."  # team draft from App. B and note sheet 2
+    help_text: "Leave empty for no contractual maximum. 0 does not mean no maximum. No statutory safe percentage exists."  # based on App. B and note sheet 2
     active_when: {field: delay_penalty, op: equals, value: true}  # only asked for a penalty
     required: false                           # App. B: optional; empty selects PENALTY_UNCAPPED
 
@@ -423,9 +423,9 @@ fields:
     section: liability                        # questionnaire section
     type: boolean                             # yes / no; true selects the cap
     # App. B asks "Use statutory liability or the prototype’s narrow slight-negligence cap?";
-    # turned into a yes/no question for the yes/no buttons (team draft)
+    # turned into a yes/no question for the yes/no buttons
     question: "Use the prototype’s narrow slight-negligence cap instead of statutory liability?"
-    help_text: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. It never covers intent or gross negligence, personal injury, auxiliary persons, defect remedies, delay penalties or the termination settlement."  # team draft from note sheet 4 and App. D
+    help_text: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. It never covers intent or gross negligence, personal injury, auxiliary persons, defect remedies, delay penalties or the termination settlement."  # based on note sheet 4 and App. D
     required: true                            # App. B: always
 
   # --- liability_cap_amount (App. B) ------------------------------------------
@@ -445,7 +445,7 @@ fields:
     section: termination                      # questionnaire section
     type: boolean                             # yes / no; starts unanswered (None), false is a valid answer
     question: "Add contractual grounds for termination?"  # App. B
-    help_text: "Answer No to keep the statutory termination baseline only. Answer Yes to add contractual grounds after notice and a cure period; the statutory routes stay available."  # team draft from App. B and note sheet 5
+    help_text: "Answer No to keep the statutory termination baseline only. Answer Yes to add contractual grounds after notice and a cure period; the statutory routes stay available."  # based on App. B and note sheet 5
     required: true                            # App. B: always; no means statutory baseline
 
   # --- selected_termination_reasons (App. B) ----------------------------------
@@ -467,7 +467,7 @@ fields:
     section: termination                      # questionnaire section
     type: integer                             # App. B: integer, > 0
     question: "How many calendar days should the notice initially allow to cure?"  # App. B
-    help_text: "Enter a positive whole number. A longer period may be needed to be reasonable; no automatic statutory minimum is assumed."  # team draft from App. B and App. C (W_CURE)
+    help_text: "Enter a positive whole number. A longer period may be needed to be reasonable; no automatic statutory minimum is assumed."  # based on App. B and App. C (W_CURE)
     active_when: {field: termination_reasons, op: equals, value: true}  # App. B: "Special grounds selected"
     required: true                            # required while active
     checked_by: R_TERM                        # a missing or non-positive period is reported by R_TERM (D16)

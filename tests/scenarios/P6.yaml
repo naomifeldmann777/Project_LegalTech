@@ -4,7 +4,7 @@
 # Source: AI_PROMPT section 9 (P6); handoff App. E (E8); law packet REF04.
 # delay_penalty is false, so the old penalty values are inactive and the engine
 # must ignore them (handoff App. B "Inactive inputs are ignored", E8, decision D26).
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P6                                        # scenario ID

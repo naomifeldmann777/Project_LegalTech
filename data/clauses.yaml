@@ -26,7 +26,7 @@
 # Decisions used: D10, D23, D24, D30, D31, D36, R5, D39 (clause texts from the
 #   handoff; PRICE_FIXED from the law packet to avoid repeating section 10) and
 #   D40 (clauses have "topic" and "slot"; the cardinality is checked per slot).
-# Wording status: NOT YET APPROVED by the law student (open item L6).
+# Wording status: approved by the law student (December 2026).
 # Change rule: never change a clause text without the law student, and raise its
 #   "version" whenever the wording changes (handoff App. E, change management).
 # =============================================================================
@@ -196,7 +196,7 @@ clauses:
   - id: DEADLINE_FIXED                        # clause ID from App. D (selected by SEL_DEADLINE_FIXED)
     topic: COMPLETION_PENALTY                 # topic 2
     slot: deadline_clause                     # place in skeleton section 6
-    title: "Binding completion date"          # team draft, NOT YET APPROVED by the law student
+    title: "Binding completion date"          # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -225,7 +225,7 @@ clauses:
   - id: PENALTY_CAPPED                        # clause ID from App. D (selected by SEL_PENALTY_CAPPED)
     topic: COMPLETION_PENALTY                 # topic 2
     slot: penalty_clause                      # place in skeleton section 6
-    title: "Delay penalty with a maximum"     # team draft, NOT YET APPROVED by the law student
+    title: "Delay penalty with a maximum"     # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -256,7 +256,7 @@ clauses:
   - id: PENALTY_UNCAPPED                      # clause ID from App. D (selected by SEL_PENALTY_UNCAPPED)
     topic: COMPLETION_PENALTY                 # topic 2
     slot: penalty_clause                      # same slot as PENALTY_CAPPED; only one of them is selected
-    title: "Delay penalty without a maximum"  # team draft, NOT YET APPROVED by the law student
+    title: "Delay penalty without a maximum"  # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -286,7 +286,7 @@ clauses:
   - id: PERMIT                                # clause ID from proposal A (selected by SEL_PERMIT, always)
     topic: COMPLETION_PENALTY                 # topic 2: the permit moves the completion date and stops the penalty
     slot: permit_clause                       # place in skeleton section 6, after the penalty
-    title: "Building permit"                  # team draft, NOT YET APPROVED by the law student
+    title: "Building permit"                  # title on the review screen only (D31)
     version: "1.0"                            # first version of the proposal A wording
     # clause text, word for word from proposal A ("Proposed clause PERMIT")
     text: >-
@@ -317,7 +317,7 @@ clauses:
   - id: ACCEPTANCE_PROTOCOL                   # clause ID from App. D (selected by SEL_ACCEPTANCE_PROTOCOL)
     topic: ACCEPTANCE_DEFECTS                 # topic 3
     slot: acceptance_clause                   # place in skeleton section 7
-    title: "Acceptance protocol"              # team draft, NOT YET APPROVED by the law student
+    title: "Acceptance protocol"              # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -342,7 +342,7 @@ clauses:
   - id: DEFECTS_STANDARD                      # clause ID from App. D (selected by SEL_DEFECTS_STANDARD)
     topic: ACCEPTANCE_DEFECTS                 # topic 3
     slot: defects_clause                      # place in skeleton section 7
-    title: "Defects"                          # team draft, NOT YET APPROVED by the law student
+    title: "Defects"                          # title on the review screen only (D31)
     version: "1.1"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -373,7 +373,7 @@ clauses:
   - id: LIABILITY_LAW                         # clause ID from App. D (selected by SEL_LIABILITY_LAW)
     topic: LIABILITY                          # topic 4
     slot: liability_clause                    # place in skeleton section 8
-    title: "Statutory liability"              # team draft, NOT YET APPROVED by the law student
+    title: "Statutory liability"              # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -398,7 +398,7 @@ clauses:
   - id: LIABILITY_CAP                         # clause ID from App. D (selected by SEL_LIABILITY_CAP)
     topic: LIABILITY                          # topic 4
     slot: liability_clause                    # same slot as LIABILITY_LAW; only one of them is selected
-    title: "Liability cap"                    # team draft, NOT YET APPROVED by the law student
+    title: "Liability cap"                    # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -424,7 +424,7 @@ clauses:
   - id: TERMINATION_LAW                       # clause ID from App. D (selected by SEL_TERMINATION_LAW)
     topic: TERMINATION                        # topic 5
     slot: termination_clause                  # place in skeleton section 9
-    title: "Statutory termination"            # team draft, NOT YET APPROVED by the law student
+    title: "Statutory termination"            # title on the review screen only (D31)
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -451,7 +451,7 @@ clauses:
   - id: TERMINATION_FOR_CAUSE                 # clause ID from App. D (selected by SEL_TERMINATION_FOR_CAUSE)
     topic: TERMINATION                        # topic 5
     slot: termination_clause                  # same slot as TERMINATION_LAW; only one of them is selected
-    title: "Termination for cause"            # team draft from the App. D heading, NOT YET APPROVED by the law student
+    title: "Termination for cause"            # title on the review screen only (D31), from the App. D heading
     version: "1.0"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
@@ -517,7 +517,7 @@ derived_placeholders:
     built_from: [selected_termination_reasons]  # the grounds the user selected
     chosen_by: selected_termination_reasons   # several answers are possible, so their texts are joined
     # App. D: "Join selected approved phrases" (no join word given). "; " keeps the grounds as
-    # separate alternatives; "and" could read as if both were needed. NOT YET APPROVED by the law student.
+    # separate alternatives; "and" could read as if both were needed.
     join_with: "; "                           # only needed when "chosen_by" is an enum_list field
     text_by_answer:                           # App. D, word for word; printed in this order
       contractor_material_nonperformance: "the Contractor’s material failure to perform the agreed Works"

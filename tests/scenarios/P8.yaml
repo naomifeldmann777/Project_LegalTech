@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P8); handoff App. B (last instalment = balance);
 # decision D23 / Q5 (round half-up): 49,999.995 -> 50,000.00, last = 49,999.99.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P8                                        # scenario ID

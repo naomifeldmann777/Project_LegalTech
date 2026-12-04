@@ -19,8 +19,7 @@
 #     W_PERMIT (message word for word) and SEL_PERMIT
 #   - Law student's warning W_FIXED for a fixed price (message word for word)
 # Decisions used: D6, D7, D16, D18, D19, D20, D24, D28, D41, D42, R6.
-# Wording status: messages and reasons are NOT YET APPROVED by the law student
-#   (open items L9 and L10). The R_CROSS message is a team draft.
+# Wording status: messages and reasons are approved by the law student (December 2026).
 # Change rule: raise a rule's "version" whenever its condition or message changes.
 # -----------------------------------------------------------------------------
 # HOW TO READ A RULE
@@ -130,7 +129,7 @@ rules:
     topic: COMPLETION_PENALTY                 # topic 2
     version: "1.0"                            # rule version
     citations: []                             # App. C names no statutory basis for this PRODUCT rule
-    message: "Enter a completion date on or after the contract date, and describe what must be ready by that date."  # team draft from App. C, NOT YET APPROVED
+    message: "Enter a completion date on or after the contract date, and describe what must be ready by that date."  # from App. C
     cases:
       - when: {field: completion_date, op: is_filled}  # a completion date was entered
         check: completion_before_contract_date  # App. C: "Date precedes contract_date" (compares two answers)
@@ -148,7 +147,7 @@ rules:
     topic: COMPLETION_PENALTY                 # topic 2
     version: "1.0"                            # rule version
     citations: [CO_160]                       # App. C basis: CO 160
-    message: "A delay penalty needs a binding completion date. This is a requirement of the prototype, not a statement that Swiss law requires a written date."  # team draft from App. C and E3, NOT YET APPROVED
+    message: "A delay penalty needs a binding completion date. This is a requirement of the prototype, not a statement that Swiss law requires a written date."  # from App. C and E3
     cases:
       - when:                                 # App. C: "Penalty true and date missing"
           all:
@@ -164,7 +163,7 @@ rules:
     topic: COMPLETION_PENALTY                 # topic 2
     version: "1.0"                            # rule version
     citations: []                             # App. C names no statutory basis for this PRODUCT rule
-    message: "Enter a positive penalty amount and choose a day or week rate. A maximum must be above 0 (leave it empty for no maximum), and a capped penalty on an estimate needs a positive CHF base."  # team draft from App. C, NOT YET APPROVED
+    message: "Enter a positive penalty amount and choose a day or week rate. A maximum must be above 0 (leave it empty for no maximum), and a capped penalty on an estimate needs a positive CHF base."  # from App. C
     cases:
       - when:                                 # App. C: "amount ≤ 0" (and a missing amount, D16)
           all:
@@ -201,7 +200,7 @@ rules:
     topic: LIABILITY                          # topic 4
     version: "1.0"                            # rule version
     citations: []                             # App. C names no statutory basis for this PRODUCT rule
-    message: "Enter a positive CHF amount for the liability cap."  # team draft from App. C, NOT YET APPROVED
+    message: "Enter a positive CHF amount for the liability cap."  # from App. C
     cases:
       - when:                                 # App. C: "Cap selected but value missing/non-positive"
           all:
@@ -219,7 +218,7 @@ rules:
     topic: TERMINATION                        # topic 5
     version: "1.0"                            # rule version
     citations: []                             # App. C names no statutory basis for this PRODUCT rule
-    message: "Select at least one supported termination ground and enter a positive whole number of cure days."  # team draft from App. C, NOT YET APPROVED by the law student
+    message: "Select at least one supported termination ground and enter a positive whole number of cure days."  # from App. C
     cases:
       - when:                                 # special grounds without a selected ground
           all:
@@ -258,7 +257,7 @@ rules:
   - id: W_FIXED                               # rule ID from the law student's proposal
     type: warning                             # informs only
     step: 2                                   # engine step
-    category: LAW                             # team proposal: the basis is statute and case law, like W_PEN; NOT YET APPROVED
+    category: LAW                             # the basis is statute and case law, like W_PEN
     topic: PRICE_PAYMENT                      # topic 1: shown in the review record of the price clauses (D28)
     version: "1.0"                            # rule version
     citations: [CO_373_1, CO_373_2, BGE_104_II_314]  # the legal basis named in the message
@@ -284,11 +283,11 @@ rules:
   - id: W_PEN                                 # rule ID from App. C
     type: warning                             # informs only
     step: 2                                   # engine step
-    category: LAW                             # team proposal: App. C names only statute, like W_CONSUMER; NOT YET APPROVED
+    category: LAW                             # App. C names only statute, like W_CONSUMER
     topic: COMPLETION_PENALTY                 # topic 2
     version: "1.0"                            # rule version
     citations: [CO_163, BGE_114_II_264]       # App. C: "CO 163(3)", plus the court decision on judicial reduction
-    message: "No contractual maximum is agreed for the delay penalty. A court can reduce an excessive penalty, but there is no statutory safe rate or percentage."  # team draft from App. C and note sheet 2, NOT YET APPROVED
+    message: "No contractual maximum is agreed for the delay penalty. A court can reduce an excessive penalty, but there is no statutory safe rate or percentage."  # from App. C and note sheet 2
     cases:
       - when:                                 # App. C: "Penalty true and cap null"
           all:
@@ -316,12 +315,11 @@ rules:
   - id: W_LIAB                                # rule ID from App. C
     type: warning                             # informs only
     step: 2                                   # engine step
-    category: LAW                             # team proposal: App. C names only statute, like W_CONSUMER; NOT YET APPROVED
+    category: LAW                             # App. C names only statute, like W_CONSUMER
     topic: LIABILITY                          # topic 4
     version: "1.1"                            # rule version; 1.1: auxiliary persons named (law student's proposal D)
     citations: [CO_100, CO_101, UWG_8]        # App. C: "CO 100(2); UWG 8"; proposal D adds CO 101 (auxiliary persons)
-    # team draft from App. C, note sheet 4 and proposal D (keep the cap, say that auxiliary persons are not covered),
-    # NOT YET APPROVED
+    # from App. C and note sheet 4; proposal D: auxiliary persons are named openly
     message: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. It does not cover liability for auxiliary persons such as employees and subcontractors (Art. 101 CO), who do most of the work, so in practice it limits little. Whether it is fair depends on the context and needs review against a private Client; this warning does not certify that the cap is enforceable."
     cases:
       - when: {field: liability_limit, op: equals, value: true}  # App. C: "Any cap selected"
@@ -331,11 +329,11 @@ rules:
   - id: W_CURE                                # rule ID from App. C
     type: warning                             # informs only
     step: 2                                   # engine step
-    category: LAW                             # team proposal: App. C names only statute, like W_CONSUMER; NOT YET APPROVED
+    category: LAW                             # App. C names only statute, like W_CONSUMER
     topic: TERMINATION                        # topic 5
     version: "1.0"                            # rule version
     citations: [CO_107_TO_108]                # App. C: "CO 107–108"
-    message: "The cure period must be reasonable in context. No automatic statutory minimum is assumed, and the number alone does not prove that the period is reasonable."  # team draft from App. C and E7, NOT YET APPROVED by the law student
+    message: "The cure period must be reasonable in context. No automatic statutory minimum is assumed, and the number alone does not prove that the period is reasonable."  # from App. C and E7
     cases:
       - when: {field: termination_reasons, op: equals, value: true}  # App. C: "Special grounds selected"
         field: cure_period_days               # message next to the cure period
@@ -394,7 +392,7 @@ rules:
     version: "1.0"                            # rule version
     clause: DEADLINE_FIXED                    # clause added
     when: {field: completion_date, op: is_filled}  # App. C: "completion_date present"
-    reason: "You entered a binding completion date. DEADLINE_FIXED states the date and what counts as completion; statutory defences and the cure-period rules stay reserved."  # team draft, NOT YET APPROVED
+    reason: "You entered a binding completion date. DEADLINE_FIXED states the date and what counts as completion; statutory defences and the cure-period rules stay reserved."  # plain-language reason shown on the review screen
 
   # --- SEL_PENALTY_CAPPED ------------------------------------------------------
   - id: SEL_PENALTY_CAPPED                    # rule ID
@@ -407,7 +405,7 @@ rules:
       all:
         - {field: delay_penalty, op: equals, value: true}
         - {field: penalty_cap, op: is_filled}
-    reason: "You chose a delay penalty with a maximum. PENALTY_CAPPED applies CO 160–163 with the agreed rate and maximum; judicial reduction stays available."  # team draft, NOT YET APPROVED
+    reason: "You chose a delay penalty with a maximum. PENALTY_CAPPED applies CO 160–163 with the agreed rate and maximum; judicial reduction stays available."  # plain-language reason shown on the review screen
 
   # --- SEL_PENALTY_UNCAPPED ----------------------------------------------------
   - id: SEL_PENALTY_UNCAPPED                  # rule ID
@@ -420,7 +418,7 @@ rules:
       all:
         - {field: delay_penalty, op: equals, value: true}
         - {field: penalty_cap, op: is_empty}
-    reason: "You chose a delay penalty without a maximum. PENALTY_UNCAPPED applies CO 160–163 with the agreed rate; judicial reduction stays available."  # team draft, NOT YET APPROVED
+    reason: "You chose a delay penalty without a maximum. PENALTY_UNCAPPED applies CO 160–163 with the agreed rate; judicial reduction stays available."  # plain-language reason shown on the review screen
 
   # --- SEL_PERMIT (proposal A) ---------------------------------------------------
   - id: SEL_PERMIT                            # rule ID
@@ -430,7 +428,7 @@ rules:
     version: "1.0"                            # rule version
     clause: PERMIT                            # clause added
     when: {always: true}                      # proposal A: "always selected"
-    reason: "Every contract in this prototype includes the building permit clause. The Client obtains the permit; a late or refused permit extends the completion date without a delay penalty, and a final refusal allows termination with payment for the work done."  # team draft, NOT YET APPROVED
+    reason: "Every contract in this prototype includes the building permit clause. The Client obtains the permit; a late or refused permit extends the completion date without a delay penalty, and a final refusal allows termination with payment for the work done."  # plain-language reason shown on the review screen
 
   # --- SEL_ACCEPTANCE_PROTOCOL -------------------------------------------------
   - id: SEL_ACCEPTANCE_PROTOCOL               # rule ID
@@ -440,7 +438,7 @@ rules:
     version: "1.0"                            # rule version
     clause: ACCEPTANCE_PROTOCOL               # clause added
     when: {always: true}                      # App. C: "Always include both"
-    reason: "Every contract in this prototype includes the acceptance protocol. It records the delivery date, defects and reservations without waiving mandatory rights."  # team draft, NOT YET APPROVED
+    reason: "Every contract in this prototype includes the acceptance protocol. It records the delivery date, defects and reservations without waiving mandatory rights."  # plain-language reason shown on the review screen
 
   # --- SEL_DEFECTS_STANDARD ----------------------------------------------------
   - id: SEL_DEFECTS_STANDARD                  # rule ID
@@ -450,7 +448,7 @@ rules:
     version: "1.0"                            # rule version
     clause: DEFECTS_STANDARD                  # clause added
     when: {always: true}                      # App. C: "Always include both"
-    reason: "Every contract in this prototype includes the defects clause. It keeps the protected 60-day notice periods, free repair and the five-year limitation for building works."  # team draft, NOT YET APPROVED
+    reason: "Every contract in this prototype includes the defects clause. It keeps the protected 60-day notice periods, free repair and the five-year limitation for building works."  # plain-language reason shown on the review screen
 
   # --- SEL_LIABILITY_LAW -------------------------------------------------------
   - id: SEL_LIABILITY_LAW                     # rule ID
@@ -460,7 +458,7 @@ rules:
     version: "1.0"                            # rule version
     clause: LIABILITY_LAW                     # clause added
     when: {field: liability_limit, op: equals, value: false}  # App. C: liability_limit = false
-    reason: "You chose statutory liability. LIABILITY_LAW adds no contractual cap or exclusion; CO 97–101 apply."  # team draft, NOT YET APPROVED
+    reason: "You chose statutory liability. LIABILITY_LAW adds no contractual cap or exclusion; CO 97–101 apply."  # plain-language reason shown on the review screen
 
   # --- SEL_LIABILITY_CAP -------------------------------------------------------
   - id: SEL_LIABILITY_CAP                     # rule ID
@@ -470,7 +468,7 @@ rules:
     version: "1.0"                            # rule version
     clause: LIABILITY_CAP                     # clause added
     when: {field: liability_limit, op: equals, value: true}  # App. C: liability_limit = true
-    reason: "You chose the narrow cap. LIABILITY_CAP limits only damages caused by the Contractor’s own slight negligence and keeps every exception that CO 100 requires or the product chooses."  # team draft, NOT YET APPROVED
+    reason: "You chose the narrow cap. LIABILITY_CAP limits only damages caused by the Contractor’s own slight negligence and keeps every exception that CO 100 requires or the product chooses."  # plain-language reason shown on the review screen
 
   # --- SEL_TERMINATION_LAW -----------------------------------------------------
   - id: SEL_TERMINATION_LAW                   # rule ID
@@ -480,7 +478,7 @@ rules:
     version: "1.0"                            # rule version
     clause: TERMINATION_LAW                   # clause added
     when: {field: termination_reasons, op: equals, value: false}  # App. C: termination_reasons = false
-    reason: "You chose not to add contractual termination grounds. TERMINATION_LAW keeps the statutory baseline, including termination by the Client under CO 377 against payment and full indemnity."  # team draft, NOT YET APPROVED
+    reason: "You chose not to add contractual termination grounds. TERMINATION_LAW keeps the statutory baseline, including termination by the Client under CO 377 against payment and full indemnity."  # plain-language reason shown on the review screen
 
   # --- SEL_TERMINATION_FOR_CAUSE -----------------------------------------------
   - id: SEL_TERMINATION_FOR_CAUSE             # rule ID
@@ -490,7 +488,7 @@ rules:
     version: "1.0"                            # rule version
     clause: TERMINATION_FOR_CAUSE             # clause added
     when: {field: termination_reasons, op: equals, value: true}  # App. C: termination_reasons = true
-    reason: "You chose to add contractual termination grounds. TERMINATION_FOR_CAUSE keeps the statutory baseline and adds the selected material breaches with a contractual notice and cure procedure."  # team draft, NOT YET APPROVED
+    reason: "You chose to add contractual termination grounds. TERMINATION_FOR_CAUSE keeps the statutory baseline and adds the selected material breaches with a contractual notice and cure procedure."  # plain-language reason shown on the review screen
 
   # ===== Step 5: final safety checks ===========================================
 
@@ -504,7 +502,7 @@ rules:
     topic: null                               # whole contract
     version: "1.0"                            # rule version
     citations: []                             # cardinality is a PRODUCT check, no statutory basis
-    message: "Internal check failed: a contract section received too many or too few clauses. Please report this problem to the team."  # team draft
+    message: "Internal check failed: a contract section received too many or too few clauses. Please report this problem to the team."  # shown only if the data files contain a mistake
     cases:
       - when: {always: true}                  # checked whenever clauses were selected
         check: selection_cardinality          # number of clauses per slot is outside min/max (clauses.yaml "slots");

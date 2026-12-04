@@ -2,7 +2,7 @@
 # P11.yaml - test scenario P11: estimate with a pricing basis, payment on delivery
 # -----------------------------------------------------------------------------
 # Source: law packet REF02 (added as P11, decision R7).
-# Expected result: from the law packet; NOT YET CONFIRMED by the law student (L11).
+# Expected result: from the law packet; confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P11                                       # scenario ID

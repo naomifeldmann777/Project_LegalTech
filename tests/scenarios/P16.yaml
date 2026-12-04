@@ -2,7 +2,7 @@
 # P16.yaml - test scenario P16: special termination grounds with a supported ground and a cure period (second part of handoff E7)
 # -----------------------------------------------------------------------------
 # Source: handoff App. E (E7: "Adding a positive period enables the clause but shows W_CURE").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P16                                       # scenario ID, same as the file name

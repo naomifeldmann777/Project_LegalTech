@@ -2,7 +2,7 @@
 # P1.yaml - test scenario P1: the basic project (similar to handoff E1)
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P1); handoff App. E (E1).
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # How it is used: tests/test_scenarios.py takes base_project.yaml, applies the
 #   "answers" below, runs the engine and compares the result with "expected".
 # =============================================================================

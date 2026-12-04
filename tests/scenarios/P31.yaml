@@ -2,7 +2,7 @@
 # P31.yaml - test scenario P31: liability cap of CHF 100,000
 # -----------------------------------------------------------------------------
 # Source: handoff App. C (SEL_LIABILITY_CAP, W_LIAB: "Any cap selected").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P31                                       # scenario ID, same as the file name

@@ -2,7 +2,7 @@
 # P20.yaml - test scenario P20: no special grounds, but old grounds and an old invalid period are still in the answers
 # -----------------------------------------------------------------------------
 # Source: handoff App. B ("Inactive inputs are ignored").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P20                                       # scenario ID, same as the file name

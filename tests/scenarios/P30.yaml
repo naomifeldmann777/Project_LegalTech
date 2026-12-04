@@ -2,7 +2,7 @@
 # P30.yaml - test scenario P30: no contact for defect notices
 # -----------------------------------------------------------------------------
 # Source: handoff App. B (defect_notice_contact: "Always; non-empty") and note sheet 3 ("PRODUCT error: missing notice contact").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P30                                       # scenario ID, same as the file name

@@ -2,7 +2,7 @@
 # P28.yaml - test scenario P28: completion date before the contract date
 # -----------------------------------------------------------------------------
 # Source: handoff App. C (R_DATE: "Date precedes contract_date"). Warnings with errors: decision Q6.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P28                                       # scenario ID, same as the file name

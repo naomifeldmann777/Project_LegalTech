@@ -2,7 +2,7 @@
 # P25.yaml - test scenario P25: delay penalty with a maximum of 0
 # -----------------------------------------------------------------------------
 # Source: handoff App. B ("Never treat penalty_cap = 0 as uncapped") and App. C (R_PEN_02: "cap <= 0").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P25                                       # scenario ID, same as the file name

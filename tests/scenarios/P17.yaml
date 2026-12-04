@@ -2,7 +2,7 @@
 # P17.yaml - test scenario P17: special termination grounds without a cure period (= handoff E7)
 # -----------------------------------------------------------------------------
 # Source: handoff App. E (E7: "R_TERM blocks"). Warnings with errors: decision Q6.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P17                                       # scenario ID, same as the file name

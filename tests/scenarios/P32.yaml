@@ -2,7 +2,7 @@
 # P32.yaml - test scenario P32: liability cap without an amount
 # -----------------------------------------------------------------------------
 # Source: handoff App. C (R_LIAB_VALUE: "Cap selected but value missing/non-positive"). Warnings with errors: decision Q6.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P32                                       # scenario ID, same as the file name

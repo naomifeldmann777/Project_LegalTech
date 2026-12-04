@@ -2,7 +2,7 @@
 # P14.yaml - test scenario P14: payment_type not answered
 # -----------------------------------------------------------------------------
 # Source: law packet REF08 (added as P14, decision R7).
-# Expected result: from the law packet; NOT YET CONFIRMED by the law student (L11).
+# Expected result: from the law packet; confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P14                                       # scenario ID

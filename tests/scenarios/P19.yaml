@@ -1,8 +1,8 @@
 # =============================================================================
 # P19.yaml - test scenario P19: both special termination grounds are selected
 # -----------------------------------------------------------------------------
-# Source: handoff App. D ("Join selected approved phrases"). The join with a semicolon is a team proposal.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Source: handoff App. D ("Join selected approved phrases"). The join with a semicolon is a team decision.
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P19                                       # scenario ID, same as the file name

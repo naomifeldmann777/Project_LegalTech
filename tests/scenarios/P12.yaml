@@ -2,7 +2,7 @@
 # P12.yaml - test scenario P12: fixed price, two 50 % milestones after completed work
 # -----------------------------------------------------------------------------
 # Source: law packet REF03 (added as P12, decision R7).
-# Expected result: from the law packet; NOT YET CONFIRMED by the law student (L11).
+# Expected result: from the law packet; confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P12                                       # scenario ID

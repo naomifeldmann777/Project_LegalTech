@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P4); law packet REF06; decision D16 (R_PRICE, not R_REQUIRED).
 # Warnings with errors: decision Q6; W_PRICE follows App. C ("estimate selected").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P4                                        # scenario ID

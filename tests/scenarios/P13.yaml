@@ -2,7 +2,7 @@
 # P13.yaml - test scenario P13: milestones add up to 99.99 %
 # -----------------------------------------------------------------------------
 # Source: law packet REF07 (added as P13, decision R7): "Decimal total is not 100".
-# Expected result: from the law packet; NOT YET CONFIRMED by the law student (L11).
+# Expected result: from the law packet; confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P13                                       # scenario ID

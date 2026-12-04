@@ -2,7 +2,7 @@
 # P24.yaml - test scenario P24: delay penalty without a maximum
 # -----------------------------------------------------------------------------
 # Source: handoff App. C (W_PEN: "Penalty true and cap null").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P24                                       # scenario ID, same as the file name

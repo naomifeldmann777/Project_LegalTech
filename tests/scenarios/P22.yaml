@@ -2,7 +2,7 @@
 # P22.yaml - test scenario P22: binding date and a capped delay penalty (= handoff E2)
 # -----------------------------------------------------------------------------
 # Source: handoff App. E (E2: "Add DEADLINE_FIXED and PENALTY_CAPPED; derive cap basis CHF 100,000").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P22                                       # scenario ID, same as the file name

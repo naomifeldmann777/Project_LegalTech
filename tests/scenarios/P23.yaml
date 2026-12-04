@@ -2,7 +2,7 @@
 # P23.yaml - test scenario P23: delay penalty without a completion date (= handoff E3)
 # -----------------------------------------------------------------------------
 # Source: handoff App. E (E3: "R_PEN_01 blocks generation, labelled PRODUCT"). Warnings with errors: decision Q6.
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P23                                       # scenario ID, same as the file name

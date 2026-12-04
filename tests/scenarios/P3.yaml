@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P3); handoff App. E (E4: "R_PAY blocks; total is 90").
 # Warnings with errors: decision Q6 (warnings are still shown).
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P3                                        # scenario ID

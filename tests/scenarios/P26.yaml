@@ -2,7 +2,7 @@
 # P26.yaml - test scenario P26: estimate with a capped delay penalty and its own base
 # -----------------------------------------------------------------------------
 # Source: handoff App. B (penalty_cap_basis_chf: "required > 0 for a capped estimate contract").
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P26                                       # scenario ID, same as the file name

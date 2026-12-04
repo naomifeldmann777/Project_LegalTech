@@ -2,7 +2,7 @@
 # P9.yaml - test scenario P9: payment on delivery with old milestones still in the answers
 # -----------------------------------------------------------------------------
 # Source: AI_PROMPT section 9 (P9); handoff App. B "Inactive inputs are ignored" (E8).
-# Expected result: NOT YET CONFIRMED by the law student (open item L11).
+# Expected result: confirmed by the law student (December 2026).
 # =============================================================================
 
 id: P9                                        # scenario ID
