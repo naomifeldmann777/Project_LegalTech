@@ -479,7 +479,8 @@ rules:
   # ===== Step 5: final safety checks ===========================================
 
   # --- R_CROSS (App. C), only the selection cardinality part (team decision) ----
-  # The metadata part of App. C is left out: every clause is marked "true", so it could never fire.
+  # The metadata part of App. C is checked when the files are loaded instead (data_loader.py):
+  # a safety flag set to false stops the app, so such a clause can never reach a contract.
   - id: R_CROSS                               # rule ID from App. C
     type: error                               # blocks "Generate"
     step: 5                                   # engine step (diagrams ch. 2)

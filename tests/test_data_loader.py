@@ -179,6 +179,14 @@ def test_missing_metadata_flag_is_reported(data_copy):
     assert "clause PRICE_FIXED: metadata flag 'statutory_exit_preserved' is missing" in error_message(data_copy)  # message
 
 
+def test_metadata_flag_set_to_false_is_refused(data_copy):
+    """A clause that does not keep a protected legal position (a flag set to false) stops the app (handoff App. C)."""
+    break_file(data_copy, "clauses.yaml", "      free_repair_preserved: true             # free repair is not restricted",
+               "      free_repair_preserved: false            # free repair is not restricted")  # PRICE_FIXED: flag false
+    assert "clause PRICE_FIXED: metadata flag 'free_repair_preserved' is false, so the clause is not allowed" in \
+        error_message(data_copy)  # message names the clause and the flag
+
+
 def test_version_written_without_quotes_is_reported(data_copy):
     """A version written as a number (1.1) instead of text ("1.1") is reported."""
     break_file(data_copy, "clauses.yaml", 'version: "1.1"', "version: 1.1")  # PRICE_FIXED, quotes removed

@@ -19,7 +19,8 @@ How it fits into the project:
 Which documents it implements:
     - AI_PROMPT step 6: unique IDs, one SEL_ rule per clause, every placeholder
       is a field or a derived placeholder, every citation exists, clear errors
-    - Legal handoff App. C: "Missing metadata is a PRODUCT error"
+    - Legal handoff App. C: "Missing metadata is a PRODUCT error"; a safety flag set to
+      false is refused too (team decision: checked when loading instead of in R_CROSS)
     - Decisions D6 (condition format), D10, D16, D40, D42 (clause and rule format)
 
 What it does NOT check:
@@ -439,7 +440,11 @@ def _check_derived_placeholders(knowledge, problems):
 
 
 def _check_clause(clause_id, clause, knowledge, problems):
-    """Check one clause: texts, topic, slot, placeholders, citations and metadata flags."""
+    """Check one clause: texts, topic, slot, placeholders, citations and metadata flags.
+
+    Every metadata flag must be true: a flag set to false means the clause does not keep a
+    protected legal position, so the files are refused and the app does not start.
+    """
     where = f"clauses.yaml, clause {clause_id}"  # location used in the messages
     _require_text(clause, ("title", "version", "text"), where, problems)  # needs a title, a version and a text
     if clause.get("topic") not in knowledge["topics"]:  # must belong to a known topic
@@ -464,6 +469,8 @@ def _check_clause(clause_id, clause, knowledge, problems):
     for flag in METADATA_FLAGS:  # each of the six required flags
         if not isinstance(metadata.get(flag), bool):  # missing or not true/false
             problems.append(f"{where}: metadata flag '{flag}' is missing or not true/false (handoff App. C)")  # report it
+        elif metadata[flag] is False:  # the clause does not keep a protected legal position
+            problems.append(f"{where}: metadata flag '{flag}' is false, so the clause is not allowed (handoff App. C)")  # report it
 
 
 def _check_rules(knowledge, problems):
