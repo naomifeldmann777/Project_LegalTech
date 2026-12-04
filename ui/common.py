@@ -13,6 +13,7 @@ YES_NO = {True: "Yes", False: "No"}  # how true / false answers are shown (quest
 TABLE_YES_NO = {"Yes": True, "No": False}  # the yes/no choice inside a table, turned back into true / false
 REVIEW_TITLE = "Check and review"  # title of the last step (it has no section in parameters.yaml)
 DECIMAL_TYPES = ("decimal_chf", "decimal_percent")  # answers that become exact Decimal values (D25)
+MAX_CHF = 1_000_000_000.0  # largest CHF amount a money field accepts (CHF 1 billion), so no absurd amount is typed
 EMPTY_ANSWERS = {"text": "", "long_text": "", "enum_list": []}  # "not answered" per type; every other type: None
 
 

@@ -15,7 +15,7 @@ import streamlit as st  # the web user interface
 
 from engine import is_active  # "is this question shown for these answers?"
 from ui.citations import message_with_basis  # message + legal basis as Markdown
-from ui.common import DECIMAL_TYPES, TABLE_YES_NO, YES_NO  # answer types and yes / no texts
+from ui.common import DECIMAL_TYPES, MAX_CHF, TABLE_YES_NO, YES_NO  # answer types, CHF limit, yes / no texts
 
 
 def ask_questions(knowledge, section_id):
@@ -70,7 +70,9 @@ def ask(field, answers):
     elif field_type == "long_text":  # several lines of text
         st.text_area(label, label_visibility=hide, key=key)  # "" until typed
     elif field_type in DECIMAL_TYPES:  # money, or a percentage such as the maximum of a delay penalty
-        st.number_input(label, value=None, step=0.01, format="%.2f", label_visibility=hide, key=key)  # a float or None
+        top = MAX_CHF if field_type == "decimal_chf" else None  # CHF amounts up to CHF 1 billion; percentages unlimited
+        st.number_input(label, value=None, step=0.01, format="%.2f", max_value=top,
+                        label_visibility=hide, key=key)  # a float or None
     elif field_type == "integer":  # whole number
         st.number_input(label, value=None, step=1, label_visibility=hide, key=key)  # an int or None
     elif field_type == "list":  # a table such as milestones or annexes

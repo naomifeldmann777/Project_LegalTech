@@ -93,18 +93,20 @@ rules:
     step: 1                                   # engine step
     category: PRODUCT                         # App. C basis: "PRODUCT; CO 374"
     topic: PRICE_PAYMENT                      # topic 1 (ID from clauses.yaml)
-    version: "1.0"                            # rule version
-    citations: [CO_374]                       # law packet Task 2
+    version: "1.1"                            # rule version; 1.1: each case has its own legal basis
+    citations: []                             # none for both cases: each case names its own basis below
     message: "Enter a positive CHF price or estimate. If you selected an estimate, also explain its pricing basis."  # law packet Task 9
     cases:
       - when: {field: contract_price, op: at_most, value: 0}  # price is zero or negative
         field: contract_price                 # message next to the price
+        citations: [CO_363]                   # a contract for work is made against remuneration
       - when:                                 # estimate without a pricing basis
           all:
             - {field: price_type, op: equals, value: estimate}
             - {field: estimate_basis, op: is_empty}
         field: estimate_basis                 # message next to the basis
-        citations: [BGER_4A_15_2011]          # research document, section 6: "Ask how the estimate was calculated"
+        # law packet Task 2 (CO 374) and research document, section 6: "Ask how the estimate was calculated"
+        citations: [CO_374, BGER_4A_15_2011]
 
   # --- R_PAY (App. C): invalid milestone schedule ------------------------------
   - id: R_PAY                                 # rule ID from App. C
@@ -241,17 +243,19 @@ rules:
     step: 2                                   # engine step
     category: PRODUCT                         # law packet page 12 (decision R6)
     topic: PRICE_PAYMENT                      # shown in the review record of the topic 1 clauses (D28)
-    version: "1.1"                            # rule version
-    citations: [CO_374, CO_375]               # law packet: "S1 CO 374-375"
+    version: "1.2"                            # rule version; 1.2: each case has its own legal basis
+    citations: []                             # none for both cases: each case names its own basis below
     message: null                             # no common message: each case has its own (law packet Task 9)
     cases:                                    # both cases can fire together; then both messages are shown (D20)
       - when: {field: price_type, op: equals, value: estimate}  # an estimate was chosen
         field: price_type                     # message next to the price type
         message: "The price is approximate, not a fixed ceiling. The final remuneration may differ under the agreed pricing basis. Statutory overrun remedies remain reserved."
-        citations: [BGE_115_II_460, BGER_4A_15_2011]  # research document, section 6: estimate overruns; not for the advance case below
+        # law packet: "S1 CO 374-375"; research document, section 6: estimate overruns
+        citations: [CO_374, CO_375, BGE_115_II_460, BGER_4A_15_2011]
       - when: {field: payment_type, op: equals, value: milestones}  # only for milestone payments
         check: any_advance_milestone          # at least one milestone has advance = true
         message: "This instalment is payable before the corresponding work is performed. This protects your cash flow, but it is one-sided against a private Client, so explain it to the Client. An advance payment does not approve the Works or waive defect rights."
+        citations: [CO_372]                   # payment is due on delivery; an advance departs from this rule
 
   # --- W_FIXED (law student): the Contractor bears the cost risk of a fixed price --------
   - id: W_FIXED                               # rule ID from the law student's proposal
