@@ -17,4 +17,4 @@ expected:                                     # the result the engine must give
   errors: [R_TERM]                            # E7
   error_fields:                               # where the error is shown
     R_TERM: [cure_period_days]                # next to the cure period
-  warnings: [W_CONSUMER, W_CURE]              # still shown (Q6)
+  warnings: [W_FIXED, W_CONSUMER, W_CURE]              # still shown (Q6)

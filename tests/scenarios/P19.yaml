@@ -15,7 +15,7 @@ expected:                                     # the result the engine must give
   can_generate: true                          # no error
   clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_FOR_CAUSE]  # selected clauses
   errors: []                                  # no errors
-  warnings: [W_CONSUMER, W_CURE]              # cure period warning
+  warnings: [W_FIXED, W_CONSUMER, W_CURE]              # cure period warning
   contract_text_contains:                     # texts that must appear in the filled clauses
     - "the Contractor’s material failure to perform the agreed Works; the Client’s material failure to pay an amount properly due, subject to lawful payment defences."
     - "allow at least 45 calendar days after receipt to cure"

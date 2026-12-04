@@ -403,7 +403,7 @@ clauses:
     # clause text, word for word from App. D
     text: >-
       The Contractor’s aggregate liability for contractual damages caused by its own
-      slight negligence is limited to CHF {liability_cap_amount}. The cap does not apply
+      minor negligence is limited to CHF {liability_cap_amount}. The cap does not apply
       to intent or gross negligence, death or personal injury, liability for auxiliary
       persons under Article 101 CO, defect remedies, agreed delay penalties, termination
       settlement or any liability that cannot lawfully be limited. In all other respects

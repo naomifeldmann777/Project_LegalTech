@@ -17,4 +17,4 @@ expected:                                     # the result the engine must give
   errors: [R_TERM]                            # App. C
   error_fields:                               # where the error is shown
     R_TERM: [selected_termination_reasons]    # next to the grounds
-  warnings: [W_CONSUMER, W_CURE]              # still shown (Q6)
+  warnings: [W_FIXED, W_CONSUMER, W_CURE]              # still shown (Q6)

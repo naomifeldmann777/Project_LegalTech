@@ -16,5 +16,5 @@ expected:                                     # the result the engine must give
   can_generate: true                          # no error: the old milestones do not count
   clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # payment on delivery
   errors: []                                  # no R_PAY
-  warnings: [W_CONSUMER]                      # consumer warning
+  warnings: [W_FIXED, W_CONSUMER]                      # consumer warning
   ignored_fields: [milestones]                # the old milestones were ignored

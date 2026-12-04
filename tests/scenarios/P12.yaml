@@ -16,7 +16,7 @@ expected:                                     # the result the engine must give
   can_generate: true                          # no error
   clauses: [PRICE_FIXED, PAYMENT_MILESTONE, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]   # REF03
   errors: []                                  # no errors
-  warnings: [W_CONSUMER]                      # REF03: no advance, so no W_PRICE
+  warnings: [W_FIXED, W_CONSUMER]                      # REF03: no advance, so no W_PRICE
   contract_text_contains:                     # CHF 50,000 each, 14 days
     - "Instalment: CHF 50,000.00 | Invoice period: 14 calendar days after receipt"  # row wording
     - "No pre-performance advance: this instalment follows the stated performance trigger."  # advance label

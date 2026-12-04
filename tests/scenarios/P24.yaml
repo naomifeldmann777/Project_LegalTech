@@ -17,7 +17,7 @@ expected:                                     # the result the engine must give
   can_generate: true                          # a warning does not block
   clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, DEADLINE_FIXED, PENALTY_UNCAPPED, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # App. C
   errors: []                                  # no errors
-  warnings: [W_CONSUMER, W_PEN]               # no contractual maximum
+  warnings: [W_FIXED, W_CONSUMER, W_PEN]               # no contractual maximum
   contract_text_contains:                     # texts that must appear in the filled clauses
     - "CHF 100.00 per calendar day of delay"
     - "No contractual maximum is agreed."

@@ -17,6 +17,7 @@
 #     messages (Task 9) and selection reasons (Task 10)
 #   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
 #     W_PERMIT (message word for word) and SEL_PERMIT
+#   - Law student's warning W_FIXED for a fixed price (message word for word)
 # Decisions used: D6, D7, D16, D18, D19, D20, D24, D28, D41, D42, R6.
 # Wording status: messages and reasons are NOT YET APPROVED by the law student
 #   (open items L9 and L10). The R_CROSS message is a team draft.
@@ -252,6 +253,19 @@ rules:
       - when: {field: payment_type, op: equals, value: milestones}  # only for milestone payments
         check: any_advance_milestone          # at least one milestone has advance = true
         message: "This instalment is payable before the corresponding work is performed. This protects your cash flow, but it is one-sided against a private Client, so explain it to the Client. An advance payment does not approve the Works or waive defect rights."
+
+  # --- W_FIXED (law student): the Contractor bears the cost risk of a fixed price --------
+  - id: W_FIXED                               # rule ID from the law student's proposal
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # team proposal: the basis is statute and case law, like W_PEN; NOT YET APPROVED
+    topic: PRICE_PAYMENT                      # topic 1: shown in the review record of the price clauses (D28)
+    version: "1.0"                            # rule version
+    citations: [CO_373_1, CO_373_2, BGE_104_II_314]  # the legal basis named in the message
+    message: "With a fixed price you bear the risk of higher labour and material costs (Art. 373(1) CO). A court increases the price only for extraordinary circumstances that were unforeseeable, and applies this strictly (Art. 373(2) CO; BGE 104 II 314). Include your risks in the fixed amount."  # law student, word for word
+    cases:
+      - when: {field: price_type, op: equals, value: fixed}  # law student: "price_type = fixed"
+        field: price_type                     # message next to the price type
 
   # --- W_CONSUMER (App. C): consumer standard-term review ----------------------
   - id: W_CONSUMER                            # rule ID from App. C

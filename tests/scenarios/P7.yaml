@@ -16,4 +16,4 @@ expected:                                     # the result the engine must give
   errors: [R_SCOPE]                           # outside the prototype scope
   error_fields:                               # where the error is shown
     R_SCOPE: [contract_date]                  # next to the date
-  warnings: [W_CONSUMER]                      # consumer warning (Q6)
+  warnings: [W_FIXED, W_CONSUMER]                      # consumer warning (Q6)

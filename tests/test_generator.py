@@ -189,7 +189,7 @@ def test_section_8_with_a_liability_cap(knowledge):
     """With a cap, LIABILITY_CAP stands in section 8 with the amount."""
     answers = {**p1_answers(), "liability_limit": True, "liability_cap_amount": Decimal("250000")}  # a cap
     eight = section(contract_text(generate(answers, knowledge)), "8 Liability", "9 Termination")  # section 8
-    assert "own slight negligence is limited to CHF 250,000.00." in eight  # the amount
+    assert "own minor negligence is limited to CHF 250,000.00." in eight  # the amount
 
 
 def test_section_9_contains_the_statutory_termination_clause(knowledge):

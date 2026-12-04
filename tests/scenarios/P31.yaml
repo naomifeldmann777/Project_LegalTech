@@ -14,6 +14,6 @@ expected:                                     # the result the engine must give
   can_generate: true                          # a warning does not block
   clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_CAP, TERMINATION_LAW]  # selected clauses
   errors: []                                  # no errors
-  warnings: [W_CONSUMER, W_LIAB]              # every cap needs a review
+  warnings: [W_FIXED, W_CONSUMER, W_LIAB]              # every cap needs a review
   contract_text_contains:                     # texts that must appear in the filled clauses
-    - "own slight negligence is limited to CHF 100,000.00."
+    - "own minor negligence is limited to CHF 100,000.00."

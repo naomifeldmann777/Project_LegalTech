@@ -20,4 +20,4 @@ expected:                                     # the result the engine must give
   errors: [R_PAY]                             # the schedule is invalid
   error_fields:                               # where each error is shown (optional key): rule ID -> fields
     R_PAY: [milestones]                       # next to the milestone table
-  warnings: [W_CONSUMER]                      # still shown (Q6)
+  warnings: [W_FIXED, W_CONSUMER]                      # still shown (Q6)

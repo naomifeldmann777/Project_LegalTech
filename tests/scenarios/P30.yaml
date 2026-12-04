@@ -15,4 +15,4 @@ expected:                                     # the result the engine must give
   errors: [R_REQUIRED]                        # a required field is missing
   error_fields:                               # where the error is shown
     R_REQUIRED: [defect_notice_contact]       # next to the question
-  warnings: [W_CONSUMER]                      # consumer warning (Q6)
+  warnings: [W_FIXED, W_CONSUMER]                      # consumer warning (Q6)

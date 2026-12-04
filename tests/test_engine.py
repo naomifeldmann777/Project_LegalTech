@@ -188,7 +188,7 @@ def test_valid_project_has_no_errors(knowledge):
     assert result["errors"] == []  # no error
     assert result["can_generate"] is True  # "Generate" allowed
     assert clause_ids(result) == ["PRICE_FIXED", "PAYMENT_ON_COMPLETION", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]  # price, payment, termination
-    assert rule_ids(result["warnings"]) == ["W_CONSUMER"]  # only the consumer warning
+    assert rule_ids(result["warnings"]) == ["W_FIXED", "W_CONSUMER"]  # fixed-price risk and the consumer warning
 
 
 # ---------------------------------------------------------------------------
@@ -343,6 +343,17 @@ def test_w_price_estimate(knowledge):
     warning = [w for w in result["warnings"] if w["rule_id"] == "W_PRICE"]  # the W_PRICE entries
     assert len(warning) == 1 and warning[0]["field"] == "price_type"  # one, at the price type
     assert warning[0]["message"].startswith("The price is approximate, not a fixed ceiling.")  # estimate wording
+    assert "W_FIXED" not in rule_ids(result["warnings"])  # the fixed-price warning is only for a fixed price
+
+
+def test_w_fixed_for_a_fixed_price(knowledge):
+    """A fixed price gives W_FIXED at price_type: the cost risk lies with the Contractor (Art. 373 CO, BGE 104 II 314)."""
+    result = run(knowledge)  # the valid project has a fixed price
+    warning = [w for w in result["warnings"] if w["rule_id"] == "W_FIXED"]  # the W_FIXED entries
+    assert [w["field"] for w in warning] == ["price_type"]  # one warning, next to the price type
+    assert warning[0]["message"].startswith("With a fixed price you bear the risk")  # the law student's wording
+    assert warning[0]["citations"] == ["CO_373_1", "CO_373_2", "BGE_104_II_314"]  # legal basis
+    assert result["can_generate"] is True  # a warning does not block
 
 
 def test_w_price_advance(knowledge):
@@ -478,7 +489,7 @@ def test_review_record_contains_what_the_handoff_asks_for(knowledge):
     assert [c["label"] for c in record["citations"]] == ["Art. 372 para. 1-2 CO", "Art. 374 CO"]  # article references
     assert record["citations"][0]["source_id"] == "S1" and record["citations"][0]["url"].startswith("https://")  # source
     assert record["law_version"] == "2026-10-01"  # law version
-    assert record["warnings"] == ["W_PRICE"]  # the warning of the same topic; W_CONSUMER only at the top (D28)
+    assert record["warnings"] == ["W_PRICE", "W_FIXED"]  # the warnings of the same topic; W_CONSUMER only at the top (D28)
     assert record["slot"] == "payment_clause" and record["position"] == 2  # where it goes
 
 
@@ -712,7 +723,7 @@ def test_e2_capped_penalty(knowledge):
     assert "CHF 700.00 per calendar week of delay" in text  # amount and penalty_period_text
     assert "limited to 5% of the agreed base of CHF 100,000.00" in text  # App. B: base derived from the contract price
     assert "{" not in text  # no gap left
-    assert rule_ids(result["warnings"]) == ["W_CONSUMER"]  # a maximum is set, so no W_PEN
+    assert rule_ids(result["warnings"]) == ["W_FIXED", "W_CONSUMER"]  # a maximum is set, so no W_PEN
 
 
 def test_penalty_day_rate(knowledge):

@@ -18,7 +18,7 @@ expected:                                     # the result the engine must give
   can_generate: true                          # no error
   clauses: [PRICE_FIXED, PAYMENT_MILESTONE, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]   # selected clauses
   errors: []                                  # no errors
-  warnings: [W_CONSUMER]                      # no advance, so no W_PRICE
+  warnings: [W_FIXED, W_CONSUMER]                      # no advance, so no W_PRICE
   contract_text_contains:                     # the two instalments add up exactly to 99,999.99
     - "1. First half | Trigger: Roof is closed | Share of fixed price: 50% | Instalment: CHF 50,000.00"   # rounded half-up
     - "2. Second half | Trigger: Works delivered | Share of fixed price: 50% | Instalment: CHF 49,999.99"  # the balance

@@ -15,4 +15,4 @@ expected:                                     # the result the engine must give
   errors: [R_LIAB_VALUE]                      # App. C, not R_REQUIRED (D16)
   error_fields:                               # where the error is shown
     R_LIAB_VALUE: [liability_cap_amount]      # next to the amount
-  warnings: [W_CONSUMER, W_LIAB]              # still shown (Q6)
+  warnings: [W_FIXED, W_CONSUMER, W_LIAB]              # still shown (Q6)

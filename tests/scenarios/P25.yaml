@@ -20,4 +20,4 @@ expected:                                     # the result the engine must give
   errors: [R_PEN_02]                          # App. C
   error_fields:                               # where the error is shown
     R_PEN_02: [penalty_cap]                   # next to the maximum
-  warnings: [W_CONSUMER]                      # 0 is entered, so no W_PEN
+  warnings: [W_FIXED, W_CONSUMER]                      # 0 is entered, so no W_PEN

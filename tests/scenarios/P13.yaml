@@ -18,4 +18,4 @@ expected:                                     # the result the engine must give
   errors: [R_PAY]                             # REF07: block with R_PAY
   error_fields:                               # where the error is shown
     R_PAY: [milestones]                       # next to the milestone table
-  warnings: [W_CONSUMER]                      # consumer warning (Q6)
+  warnings: [W_FIXED, W_CONSUMER]                      # consumer warning (Q6)

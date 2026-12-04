@@ -18,4 +18,4 @@ expected:                                     # the result the engine must give
   errors: [R_PEN_01]                          # E3
   error_fields:                               # where the error is shown
     R_PEN_01: [completion_date]               # next to the date
-  warnings: [W_CONSUMER]                      # consumer warning (Q6)
+  warnings: [W_FIXED, W_CONSUMER]                      # consumer warning (Q6)

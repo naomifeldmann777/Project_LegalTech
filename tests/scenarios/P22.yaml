@@ -18,7 +18,7 @@ expected:                                     # the result the engine must give
   can_generate: true                          # no error
   clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, DEADLINE_FIXED, PENALTY_CAPPED, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # E2
   errors: []                                  # no errors
-  warnings: [W_CONSUMER]                      # a maximum is set, so no W_PEN
+  warnings: [W_FIXED, W_CONSUMER]                      # a maximum is set, so no W_PEN
   contract_text_contains:                     # texts that must appear in the filled clauses
     - "ready for delivery by 30 June 2027"
     - "CHF 700.00 per calendar week of delay"
