@@ -262,7 +262,7 @@ citations:
     label: "Art. 100 CO"                      # shown on the review screen
     summary: "advance exclusion of own intent/gross negligence is void."  # note sheet 4
 
-  # Art. 101 CO - used by clause LIABILITY_CAP
+  # Art. 101 CO - used by clause LIABILITY_CAP and rule W_LIAB
   - id: CO_101                                # citation ID
     source: S1                                # Code of Obligations
     article: "101"                            # article number

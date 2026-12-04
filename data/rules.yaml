@@ -318,9 +318,11 @@ rules:
     step: 2                                   # engine step
     category: LAW                             # team proposal: App. C names only statute, like W_CONSUMER; NOT YET APPROVED
     topic: LIABILITY                          # topic 4
-    version: "1.0"                            # rule version
-    citations: [CO_100, UWG_8]                # App. C: "CO 100(2); UWG 8"
-    message: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. Whether it is fair depends on the context and needs review against a private Client; this warning does not certify that the cap is enforceable."  # team draft from App. C and note sheet 4, NOT YET APPROVED
+    version: "1.1"                            # rule version; 1.1: auxiliary persons named (law student's proposal D)
+    citations: [CO_100, CO_101, UWG_8]        # App. C: "CO 100(2); UWG 8"; proposal D adds CO 101 (auxiliary persons)
+    # team draft from App. C, note sheet 4 and proposal D (keep the cap, say that auxiliary persons are not covered),
+    # NOT YET APPROVED
+    message: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. It does not cover liability for auxiliary persons such as employees and subcontractors (Art. 101 CO), who do most of the work, so in practice it limits little. Whether it is fair depends on the context and needs review against a private Client; this warning does not certify that the cap is enforceable."
     cases:
       - when: {field: liability_limit, op: equals, value: true}  # App. C: "Any cap selected"
         field: liability_limit                # message next to the question

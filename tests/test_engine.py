@@ -845,7 +845,8 @@ def test_liability_cap(knowledge):
     assert citation_ids(result, "LIABILITY_CAP") == ["CO_100", "CO_101", "BGE_95_II_43", "BGER_4C_92_2007"]  # legal basis
     warning = [w for w in result["warnings"] if w["rule_id"] == "W_LIAB"]  # the W_LIAB entries
     assert [w["field"] for w in warning] == ["liability_limit"]  # next to the question
-    assert warning[0]["citations"] == ["CO_100", "UWG_8"]  # App. C: "CO 100(2); UWG 8"
+    assert warning[0]["citations"] == ["CO_100", "CO_101", "UWG_8"]  # App. C: "CO 100(2); UWG 8", plus CO 101 (proposal D)
+    assert "auxiliary persons such as employees and subcontractors" in warning[0]["message"]  # proposal D: said openly
 
 
 @pytest.mark.parametrize("amount", [None, Decimal("0"), Decimal("-100")])  # missing, zero, negative
