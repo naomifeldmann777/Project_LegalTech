@@ -8,8 +8,7 @@ What this file is for:
 
 
 # law packet Task 13: the prototype note (same text as below the contract title)
-PROTOTYPE_NOTE = ("Academic prototype for seminar demonstration. This document may contain incomplete sections "
-                  "and requires completion and legal review before use.")
+PROTOTYPE_NOTE = ("Academic prototype for seminar demonstration. This document requires legal review before use.")
 YES_NO = {True: "Yes", False: "No"}  # how true / false answers are shown (questions and table cells)
 TABLE_YES_NO = {"Yes": True, "No": False}  # the yes/no choice inside a table, turned back into true / false
 REVIEW_TITLE = "Check and review"  # title of the last step (it has no section in parameters.yaml)
