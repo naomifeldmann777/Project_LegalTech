@@ -19,7 +19,7 @@ answers:                                      # what differs from base_project.y
   penalty_cap_basis_chf: "80000.00"           # ... of CHF 80,000
 expected:                                     # the result the engine must give
   can_generate: true                          # no error
-  clauses: [PRICE_ESTIMATE, PAYMENT_ON_COMPLETION, DEADLINE_FIXED, PENALTY_CAPPED, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # selected clauses
+  clauses: [PRICE_ESTIMATE, PAYMENT_ON_COMPLETION, DEADLINE_FIXED, PENALTY_CAPPED, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # selected clauses
   errors: []                                  # no errors
   warnings: [W_PRICE, W_CONSUMER]             # estimate warning
   contract_text_contains:                     # texts that must appear in the filled clauses

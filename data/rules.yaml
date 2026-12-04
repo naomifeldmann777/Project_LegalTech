@@ -15,6 +15,8 @@
 #   - Diagrams PDF chapter 2 (engine steps) and chapter 3 (topic 1 flowchart)
 #   - Law packet (Legal_Todo_Responses_EN): citations (Task 2 and page 12),
 #     messages (Task 9) and selection reasons (Task 10)
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     W_PERMIT (message word for word) and SEL_PERMIT
 # Decisions used: D6, D7, D16, D18, D19, D20, D24, D28, D41, D42, R6.
 # Wording status: messages and reasons are NOT YET APPROVED by the law student
 #   (open items L9 and L10). The R_CROSS message is a team draft.
@@ -239,7 +241,7 @@ rules:
     step: 2                                   # engine step
     category: PRODUCT                         # law packet page 12 (decision R6)
     topic: PRICE_PAYMENT                      # shown in the review record of the topic 1 clauses (D28)
-    version: "1.0"                            # rule version
+    version: "1.1"                            # rule version
     citations: [CO_374, CO_375]               # law packet: "S1 CO 374-375"
     message: null                             # no common message: each case has its own (law packet Task 9)
     cases:                                    # both cases can fire together; then both messages are shown (D20)
@@ -249,7 +251,7 @@ rules:
         citations: [BGE_115_II_460, BGER_4A_15_2011]  # research document, section 6: estimate overruns; not for the advance case below
       - when: {field: payment_type, op: equals, value: milestones}  # only for milestone payments
         check: any_advance_milestone          # at least one milestone has advance = true
-        message: "This payment is due before its corresponding work is performed. Paying early creates a funding risk if that work is not completed."
+        message: "This instalment is payable before the corresponding work is performed. This protects your cash flow, but it is one-sided against a private Client, so explain it to the Client. An advance payment does not approve the Works or waive defect rights."
 
   # --- W_CONSUMER (App. C): consumer standard-term review ----------------------
   - id: W_CONSUMER                            # rule ID from App. C
@@ -279,6 +281,22 @@ rules:
             - {field: delay_penalty, op: equals, value: true}
             - {field: penalty_cap, op: is_empty}
         field: penalty_cap                    # message next to the maximum
+
+  # --- W_PERMIT (proposal A): no final building permit yet -------------------------
+  - id: W_PERMIT                              # rule ID from proposal A
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: PRODUCT                         # proposal A: the answer options and the completion-date advice are product choices
+    topic: COMPLETION_PENALTY                 # topic 2, like the clause PERMIT
+    version: "1.0"                            # rule version
+    citations: [SPA_22_1, SPA_22_3]           # proposal A: permit requirement and cantonal sanctions
+    message: "No final building permit is recorded. Do not start permit-dependent work before the permit is final: building without one can lead to a stop order, a fine and an order to restore the previous state. Consider letting the completion date run from the day the permit becomes final."  # proposal A, word for word
+    cases:
+      - when:                                 # proposal A: "when building_permit_status is not granted_final"
+          all:
+            - {field: building_permit_status, op: is_filled}  # only once answered (unanswered: R_REQUIRED alone, D16)
+            - {field: building_permit_status, op: not_equals, value: granted_final}
+        field: building_permit_status         # message next to the permit question
 
   # --- W_LIAB (App. C): every liability cap needs a review ---------------------
   - id: W_LIAB                                # rule ID from App. C
@@ -387,6 +405,16 @@ rules:
         - {field: delay_penalty, op: equals, value: true}
         - {field: penalty_cap, op: is_empty}
     reason: "You chose a delay penalty without a maximum. PENALTY_UNCAPPED applies CO 160–163 with the agreed rate; judicial reduction stays available."  # team draft, NOT YET APPROVED
+
+  # --- SEL_PERMIT (proposal A) ---------------------------------------------------
+  - id: SEL_PERMIT                            # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    clause: PERMIT                            # clause added
+    when: {always: true}                      # proposal A: "always selected"
+    reason: "Every contract in this prototype includes the building permit clause. The Client obtains the permit; a late or refused permit extends the completion date without a delay penalty, and a final refusal allows termination with payment for the work done."  # team draft, NOT YET APPROVED
 
   # --- SEL_ACCEPTANCE_PROTOCOL -------------------------------------------------
   - id: SEL_ACCEPTANCE_PROTOCOL               # rule ID

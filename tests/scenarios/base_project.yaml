@@ -35,6 +35,7 @@ answers:                                      # the answers {field ID: value}; f
   contract_price: "100000.00"                 # CHF 100,000.00 (in quotes)
   vat_treatment: included                     # the price includes VAT
   payment_type: on_completion                 # payment on delivery
+  building_permit_status: granted_final       # permit granted and final: no W_PERMIT (proposal A)
   delay_penalty: false                        # no delay penalty and no binding date (handoff E1)
   defect_notice_contact: "Muster Bau AG, Werkstrasse 5, 3000 Bern"  # where defect notices go
   liability_limit: false                      # statutory liability (handoff E1)

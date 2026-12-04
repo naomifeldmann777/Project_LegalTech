@@ -23,6 +23,8 @@
 #     section 6 and sources list: court decisions, their meaning and their links
 #   - Research documents on topics 2, 3 and 4 (Nicholas, 10 Nov 2026), "Interpretation"
 #     sections and sources lists: the court decisions of topics 2-4 and their links
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     source SPA and the citations of clause PERMIT and rule W_PERMIT
 # Scope: all five topics.
 # =============================================================================
 
@@ -70,11 +72,20 @@ sources:
     # optional key, used only by S4
     url_statutory_text: "https://www.fedlex.admin.ch/eli/cc/1988/223_223_223/de"  # given by the law student (L1)
 
+  # --- SPA: building permit (law student, proposal A, professor's feedback of 7 November) --
+  - id: SPA                                   # own ID (not in the App. F register), like BGER
+    title: "Spatial Planning Act SR 700"      # Federal Act on Spatial Planning (German: RPG)
+    # description from the law student's proposal A
+    note: "Art. 22 SPA: building permit requirement. Procedure and sanctions (stop order, fine, restoration) follow cantonal building law; in Fribourg the LATeC (RSF 710.1)."
+    version_date: 2026-07-01                  # consolidation in force on 4 December 2026 (Fedlex)
+    accessed_on: 2026-12-04                   # the day the article was read on Fedlex
+    url: "https://www.fedlex.admin.ch/eli/cc/1979/1573_1573_1573/de"  # official German text on Fedlex (the Fedlex check uses its ELI)
+
   # --- BGER: court decisions (research document, not part of handoff App. F) --
   - id: BGER                                  # own ID instead of a number, so it cannot collide with the App. F register
     title: "Swiss Federal Supreme Court decisions"  # the court behind every decision below
     # from the research document: the decisions were read through English summaries and translation
-    note: "Published only in German or Italian. The exact wording should be checked in the original."
+    note: "Published only in an official language (German, French or Italian); there is no official English version. The exact wording should be checked in the original."
     version_date: null                        # each decision has its own date, in its label
     accessed_on: 2026-11-06                   # the day the links of the decisions below were opened and checked
     url: "https://www.bger.ch"                # the court's website; each decision has its own link in its citation
@@ -180,7 +191,7 @@ citations:
     article: "366"                            # article number
     paragraph: "1"                            # note sheet 5 names paragraph 1
     label: "Art. 366 para. 1 CO"              # shown on the review screen
-    summary: "early withdrawal for serious performance delay."  # note sheet 5
+    summary: "the Client may withdraw before the agreed date if the Contractor starts late or falls so far behind that timely completion is no longer possible."  # note sheet 5
 
   # Art. 373 para. 2 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
   - id: CO_373_2                              # citation ID with one paragraph
@@ -345,7 +356,61 @@ citations:
     article: "371"                            # article number
     paragraph: null                           # whole article
     label: "Art. 371 CO"                      # shown on the review screen
-    summary: "immovable-work defect claims have protected five-year limitation from acceptance."  # note sheet 3
+    summary: "defect claims for an immovable work prescribe five years after completion of the work; this period cannot be changed to the Client's detriment"  # note sheet 3
+
+  # ---------------------------------------------------------------------------
+  # Building permit: the legal basis of the law student's proposal A (clause PERMIT,
+  # rule W_PERMIT). Summaries follow the proposal and the German text on Fedlex.
+  # NOT YET APPROVED by the law student.
+  # ---------------------------------------------------------------------------
+
+  # Art. 22 para. 1 SPA - used by clause PERMIT and rule W_PERMIT (proposal A: "Permit requirement")
+  - id: SPA_22_1                              # citation ID with one paragraph
+    source: SPA                               # Spatial Planning Act
+    article: "22"                             # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 22 para. 1 SPA"              # shown on the review screen
+    summary: "buildings and installations may only be built or changed with an official permit."  # Fedlex, German text
+
+  # Art. 22 para. 3 SPA - used by clause PERMIT and rule W_PERMIT (proposal A: "Procedure and sanctions")
+  - id: SPA_22_3                              # citation ID with one paragraph
+    source: SPA                               # Spatial Planning Act
+    article: "22"                             # article number
+    paragraph: "3"                            # paragraph 3 only
+    label: "Art. 22 para. 3 SPA"              # shown on the review screen
+    summary: "cantonal law is reserved: procedure and sanctions (stop order, fine, restoration) follow cantonal building law, in Fribourg the LATeC (RSF 710.1)."  # proposal A
+
+  # Art. 19 para. 1 CO - used by clause PERMIT (proposal A: allocation to the Client, time extension, termination right)
+  - id: CO_19_1                               # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "19"                             # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 19 para. 1 CO"               # shown on the review screen
+    summary: "the parties may agree the content of the contract freely within the limits of the law."  # Fedlex, German text
+
+  # Art. 119 para. 1-2 CO - used by clause PERMIT (proposal A: refused permit without a clause)
+  - id: CO_119_1_TO_2                         # citation ID with a paragraph range
+    source: S1                                # Code of Obligations
+    article: "119"                            # article number
+    paragraph: "1-2"                          # paragraphs 1 to 2
+    label: "Art. 119 para. 1-2 CO"            # shown on the review screen
+    summary: "if performance becomes impossible without the obligor's fault, the claim ends and the counter-performance not yet received is lost."  # Fedlex, German text
+
+  # Art. 163 para. 2 CO - used by clause PERMIT (proposal A: no penalty for permit delay)
+  - id: CO_163_2                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "163"                            # article number
+    paragraph: "2"                            # paragraph 2 only
+    label: "Art. 163 para. 2 CO"              # shown on the review screen
+    summary: "unless agreed otherwise, no penalty is owed if performance became impossible through a circumstance the obligor is not responsible for."  # Fedlex, German text
+
+  # Art. 378 para. 1 CO - used by clause PERMIT (proposal A: the clause follows its solution)
+  - id: CO_378_1                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "378"                            # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 378 para. 1 CO"              # shown on the review screen
+    summary: "if completion becomes impossible through chance on the Client's side, the Contractor is paid for the work done and for expenses not included in the price."  # Fedlex, German text
 
   # ---------------------------------------------------------------------------
   # Court decisions: citations with their own "url". The review screen shows the

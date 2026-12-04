@@ -58,6 +58,7 @@ def valid_answers():
         "contract_price": Decimal("100000.00"),  # CHF 100,000.00
         "vat_treatment": "included",  # VAT included
         "payment_type": "on_completion",  # payment on delivery
+        "building_permit_status": "granted_final",  # permit granted and final: no W_PERMIT
         "delay_penalty": False,  # no delay penalty (and no binding date)
         "defect_notice_contact": "Bau AG, Werkweg 5, 3000 Bern",  # where defect notices go
         "liability_limit": False,  # statutory liability
@@ -186,7 +187,7 @@ def test_valid_project_has_no_errors(knowledge):
     result = run(knowledge)  # nothing changed
     assert result["errors"] == []  # no error
     assert result["can_generate"] is True  # "Generate" allowed
-    assert clause_ids(result) == ["PRICE_FIXED", "PAYMENT_ON_COMPLETION", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]  # price, payment, termination
+    assert clause_ids(result) == ["PRICE_FIXED", "PAYMENT_ON_COMPLETION", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]  # price, payment, termination
     assert rule_ids(result["warnings"]) == ["W_CONSUMER"]  # only the consumer warning
 
 
@@ -349,7 +350,7 @@ def test_w_price_advance(knowledge):
     result = run(knowledge, payment_type="milestones", milestones=[row("20", advance=True), row("80")])  # first row advance
     warning = [w for w in result["warnings"] if w["rule_id"] == "W_PRICE"]  # the W_PRICE entries
     assert len(warning) == 1 and warning[0]["field"] == "milestones"  # one, at the milestones
-    assert warning[0]["message"].startswith("This payment is due before its corresponding work is performed.")  # advance wording
+    assert warning[0]["message"].startswith("This instalment is payable before the corresponding work is performed.")  # advance wording
 
 
 def test_w_price_both_cases_are_shown(knowledge):
@@ -385,10 +386,10 @@ def test_w_consumer_always_shown_also_with_errors(knowledge):
 @pytest.mark.parametrize(  # the four combinations of price type and payment type
     "price_type, payment_type, expected",  # names of the three values
     [  # the cases
-        ("fixed", "on_completion", ["PRICE_FIXED", "PAYMENT_ON_COMPLETION", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_FIXED + SEL_PAYMENT_ON_COMPLETION
-        ("fixed", "milestones", ["PRICE_FIXED", "PAYMENT_MILESTONE", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_FIXED + SEL_PAYMENT_MILESTONE
-        ("estimate", "on_completion", ["PRICE_ESTIMATE", "PAYMENT_ON_COMPLETION", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_ESTIMATE + ...
-        ("estimate", "milestones", ["PRICE_ESTIMATE", "PAYMENT_MILESTONE", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # both "other" variants
+        ("fixed", "on_completion", ["PRICE_FIXED", "PAYMENT_ON_COMPLETION", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_FIXED + SEL_PAYMENT_ON_COMPLETION
+        ("fixed", "milestones", ["PRICE_FIXED", "PAYMENT_MILESTONE", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_FIXED + SEL_PAYMENT_MILESTONE
+        ("estimate", "on_completion", ["PRICE_ESTIMATE", "PAYMENT_ON_COMPLETION", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # SEL_PRICE_ESTIMATE + ...
+        ("estimate", "milestones", ["PRICE_ESTIMATE", "PAYMENT_MILESTONE", "PERMIT", "ACCEPTANCE_PROTOCOL", "DEFECTS_STANDARD", "LIABILITY_LAW", "TERMINATION_LAW"]),  # both "other" variants
     ],  # end of the cases
 )  # end of parametrize
 def test_sel_rules_select_one_price_and_one_payment_clause(knowledge, price_type, payment_type, expected):
@@ -543,7 +544,7 @@ def test_no_special_grounds_selects_termination_law(knowledge):
     """termination_reasons = false: the statutory baseline, without any gap (App. C, E1)."""
     record = run(knowledge)["selected_clauses"][-1]  # the last clause
     assert record["clause_id"] == "TERMINATION_LAW" and record["selection_rule_id"] == "SEL_TERMINATION_LAW"  # clause and rule
-    assert record["slot"] == "termination_clause" and record["position"] == 6  # the last of the six clauses
+    assert record["slot"] == "termination_clause" and record["position"] == 7  # the last of the seven clauses
     assert record["text"].startswith("Before the Works are complete, the Client may terminate under Article 377 CO")  # App. D
     assert "{" not in record["text"]  # no gap left
 
@@ -728,6 +729,32 @@ def test_uncapped_penalty_gives_w_pen(knowledge):
     assert [w["field"] for w in warning] == ["penalty_cap"]  # next to the maximum
     assert warning[0]["citations"] == ["CO_163", "BGE_114_II_264"]  # legal basis
     assert result["can_generate"] is True  # a warning does not block
+
+
+def test_permit_clause_is_in_every_contract(knowledge):
+    """Proposal A: SEL_PERMIT is {always: true}, so PERMIT stands in every contract, in its own slot of section 6."""
+    record = record_of(run(knowledge), "PERMIT")  # the review record of the clause
+    assert record["slot"] == "permit_clause" and record["selection_rule_id"] == "SEL_PERMIT"  # slot and rule
+    assert record["decided_by"] == {}  # chosen without looking at an answer
+    assert record["text"].startswith("The Client is responsible for obtaining the building permit")  # proposal A wording
+
+
+@pytest.mark.parametrize("status", ["applied", "not_required", "unsure"])
+def test_w_permit_when_the_permit_is_not_granted_and_final(knowledge, status):
+    """Proposal A: every answer except "granted and final" gives W_PERMIT at the permit question, with SPA 22(1), 22(3)."""
+    result = run(knowledge, building_permit_status=status)  # the permit is not (yet) final
+    warning = [w for w in result["warnings"] if w["rule_id"] == "W_PERMIT"]  # the W_PERMIT entries
+    assert [w["field"] for w in warning] == ["building_permit_status"]  # one warning, next to the question
+    assert warning[0]["citations"] == ["SPA_22_1", "SPA_22_3"]  # legal basis
+    assert result["can_generate"] is True  # a warning does not block
+
+
+def test_no_w_permit_when_granted_and_final_or_unanswered(knowledge):
+    """Granted and final: no warning. Unanswered: only R_REQUIRED reports it (one problem = one error, D16)."""
+    assert "W_PERMIT" not in rule_ids(run(knowledge)["warnings"])  # the valid project: granted and final
+    result = run(knowledge, building_permit_status=None)  # not answered
+    assert "W_PERMIT" not in rule_ids(result["warnings"])  # no warning while unanswered
+    assert places(result["errors"], "R_REQUIRED") == ["building_permit_status"]  # but the missing answer is an error
 
 
 def test_e3_penalty_without_date_is_r_pen_01(knowledge):

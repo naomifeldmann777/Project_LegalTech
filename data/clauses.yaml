@@ -20,6 +20,8 @@
 #     review titles (Task 8), citations (Task 2), milestone rows (page 7)
 #   - Research document "Price, Payment and Termination" (Nicholas, 4 Nov 2026):
 #     only the court decisions (citations)
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     clause PERMIT and slot permit_clause
 #   - Diagrams PDF chapter 8: ER entities TOPIC and CLAUSE
 # Decisions used: D10, D23, D24, D30, D31, D36, R5, D39 (clause texts from the
 #   handoff; PRICE_FIXED from the law packet to avoid repeating section 10) and
@@ -67,6 +69,9 @@ slots:
     max: 1                                    # at most 1
   - id: penalty_clause                        # skeleton section 6
     min: 0                                    # App. C: "at most one penalty variant"; "No-penalty needs no extra clause"
+    max: 1                                    # at most 1
+  - id: permit_clause                         # skeleton section 6, after the penalty (proposal A: building permit)
+    min: 1                                    # proposal A: PERMIT is in every contract
     max: 1                                    # at most 1
   - id: acceptance_clause                     # skeleton section 7
     min: 1                                    # App. C: "exactly two acceptance/defect clauses", one per slot
@@ -148,11 +153,10 @@ clauses:
     topic: PRICE_PAYMENT                      # topic 1
     slot: payment_clause                      # place in skeleton section 5
     title: "Payment on delivery"              # law packet Task 8
-    version: "1.0"                            # App. D wording, unchanged
+    version: "1.1"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
-      The remuneration is due when the Contractor delivers the Works. Delivery,
-      inspection and approval of defects are distinct. This payment clause does not
+      The remuneration is due when the Contractor delivers the Works. Delivery, inspection and approval of the Works are distinct. This payment clause does not
       waive the Client’s statutory defences or defect remedies.
     inputs: []                                # App. D "Inputs: None"
     citations: [CO_372_1_TO_2]                # law packet Task 2
@@ -201,7 +205,11 @@ clauses:
       date. The Contractor shall promptly notify the Client of any impediment and its
       expected effect on time. The parties shall record any agreed extension in writing.
       Statutory defences and relief remain reserved; this date alone does not waive a
-      legally required cure period.
+      legally required cure period. The completion date is extended by the time lost through 
+      causes for which the Contractor is not responsible, in particular changes, late 
+      decisions, supplies or payments of the Client, a late or refused building permit, 
+      official orders and force majeure. The Contractor shall notify the Client of such
+       a cause promptly.
     inputs: [completion_date, completion_definition]  # App. D "Inputs"
     citations: [CO_102, CO_107_TO_108, CO_365, CO_366_1]  # App. D "Basis": CO 102, 107–108, 365(3), 366
     basis_note: "CO 102, 107–108, 365(3), 366; written extension process is contractual."  # App. D "Basis" line
@@ -274,6 +282,37 @@ clauses:
       own_intent_gross_preserved: true
       statutory_exit_preserved: true
 
+  # --- PERMIT (law student's proposal A, professor's feedback of 7 November) ---
+  - id: PERMIT                                # clause ID from proposal A (selected by SEL_PERMIT, always)
+    topic: COMPLETION_PENALTY                 # topic 2: the permit moves the completion date and stops the penalty
+    slot: permit_clause                       # place in skeleton section 6, after the penalty
+    title: "Building permit"                  # team draft, NOT YET APPROVED by the law student
+    version: "1.0"                            # first version of the proposal A wording
+    # clause text, word for word from proposal A ("Proposed clause PERMIT")
+    text: >-
+      The Client is responsible for obtaining the building permit and any other
+      public-law authorisation required for the Works, at the Client’s cost. The
+      Contractor is not obliged to start work that requires a permit before the permit
+      is final and enforceable. If the permit is granted late, refused, or granted
+      subject to conditions that change the Works, the completion date is extended by
+      the resulting delay, and any change to the Works is handled under section 10; no
+      delay penalty runs for that delay. If the permit is finally refused, either party
+      may terminate the contract by written notice, and the Contractor is entitled to
+      payment for work already performed and to reimbursement of expenses not included
+      in the price.
+    inputs: []                                # no gaps: the same text in every contract
+    # proposal A "Legal basis": SPA 22(1) and 22(3); CO 19(1); CO 163(2); CO 119(1)-(2) and 378(1)
+    citations: [SPA_22_1, SPA_22_3, CO_19_1, CO_163_2, CO_119_1_TO_2, CO_378_1]
+    # proposal A "Legal basis", shortened; review screen only
+    basis_note: "SPA 22(1), 22(3) with cantonal building law; allocation, extension and termination right: CO 19(1); no penalty for permit delay: CO 163(2). Without a clause: CO 119(1)–(2) or, arguably, CO 378(1); the clause follows CO 378(1). The answer options and the completion-date advice are product choices."
+    metadata:                                 # App. C safety flags, all true: the clause does not touch these protections
+      notices_preserved: true
+      limitation_preserved: true
+      free_repair_preserved: true
+      judicial_reduction_preserved: true
+      own_intent_gross_preserved: true
+      statutory_exit_preserved: true
+
   # --- ACCEPTANCE_PROTOCOL (handoff App. D) -----------------------------------
   - id: ACCEPTANCE_PROTOCOL                   # clause ID from App. D (selected by SEL_ACCEPTANCE_PROTOCOL)
     topic: ACCEPTANCE_DEFECTS                 # topic 3
@@ -304,18 +343,18 @@ clauses:
     topic: ACCEPTANCE_DEFECTS                 # topic 3
     slot: defects_clause                      # place in skeleton section 7
     title: "Defects"                          # team draft, NOT YET APPROVED by the law student
-    version: "1.0"                            # App. D wording, unchanged
+    version: "1.1"                            # App. D wording, unchanged
     # clause text, word for word from App. D
     text: >-
       The Client shall inspect the delivered Works as soon as reasonably practicable.
-      Apparent defects must be notified within 60 days after delivery; defects not
+      Apparent defects must be notified within 60 days after they are discovered on that inspection; defects not
       recognisable at acceptance and proper inspection must be notified within 60 days
       after discovery. Notices should identify the defect and be sent to
       {defect_notice_contact}; written evidence is recommended, without imposing a
-      stricter validity condition than law. Statutory remedies under Articles 368–369 CO
-      remain available, including free repair subject to Article 368 paragraph 2 CO. The
+      stricter validity condition than law. Statutory remedies under Articles 368 CO
+      remain available, including free repair subject to Article 368 paragraph 2 CO; Article 369 CO remains reserved. The
       Contractor shall be allowed a reasonable opportunity to cure where required by law.
-      The limitation period for defect claims is five years from completion of work, subject to
+      The limitation period for defect claims is five years after completion of the Works, subject to
       the applicable statutory rules. Nothing in this contract shortens these protected
       periods or restricts free repair in advance.
     inputs: [defect_notice_contact]           # App. D "Inputs"

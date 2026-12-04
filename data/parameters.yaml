@@ -18,6 +18,8 @@
 #   - Law packet Task 4: answer "other" of work_category
 #   - Law packet Task 5: the 5 fields of the contract skeleton
 #   - Contract skeleton (Construction_Contract_Skeleton_EN): fields used by the template
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     field building_permit_status with its four answers
 #   - Diagrams PDF chapter 8: ER entity PARAMETER
 # Decisions used (IDs from the team's decision list): D2, D13, D14, D15, D16, D22, D30.
 # Topics 2-5: fields and question texts from App. B and the note sheets. The answer
@@ -49,7 +51,7 @@ sections:
     intro: "The type of price, the amount, VAT and when the Client pays."
   - id: completion_penalty                    # topic 2
     title: "Completion date and delay penalty"  # topic name from handoff note sheet 2
-    intro: "Whether there is a binding completion date and a penalty for delay."
+    intro: "The building permit, and whether there is a binding completion date and a penalty for delay."
   - id: acceptance_defects                    # topic 3
     title: "Acceptance and defects"           # topic name from handoff note sheet 3
     intro: "Where the Client sends defect notices. The protected defect rules are fixed and cannot be changed here."
@@ -57,7 +59,7 @@ sections:
     explanation: >-
       For building works the law fixes three points that this contract cannot change: the Client has
       60 days to notify defects, you must repair defects free of charge unless the cost is excessive,
-      and defect claims run for five years from acceptance. Record the handover date and all visible
+      and defect claims run for five years from completion of the work. Record the handover date and all visible
       defects in the protocol. If a notice reaches you late, you must object yourself. A defect caused
       by the Client's instructions is his risk only if you warned him expressly, so give such warnings
       in writing.
@@ -310,6 +312,24 @@ fields:
         required: true                        # law packet Task 9: advance must be answered
 
   # ===== Section "Completion date and delay penalty" (topic 2) ================
+
+  # --- building_permit_status (proposal A, professor's feedback of 7 November) ---
+  - id: building_permit_status                # field ID; W_PERMIT warns unless the permit is granted and final
+    section: completion_penalty               # questionnaire section: the permit moves the completion date
+    type: enum                                # one answer from the list below
+    question: "What is the status of the building permit for these Works?"  # team draft, NOT YET APPROVED
+    allowed_values:                           # proposal A: the four answers, word for word
+      - value: granted_final                  # stored value (proposal A)
+        label: "Granted and final"            # proposal A
+      - value: applied                        # stored value (proposal A)
+        label: "Applied for, not yet final"   # proposal A
+      - value: not_required                   # stored value (proposal A)
+        label: "Not required for these Works"  # proposal A
+      - value: unsure                         # stored value (proposal A)
+        label: "Unsure"                       # proposal A
+    # team draft from proposal A ("Building permit"), NOT YET APPROVED by the law student
+    help_text: "In Switzerland the building owner, here the Client, normally applies for the building permit. Building without a final permit can lead to a stop order, a fine and an order to restore the previous state under cantonal building law."
+    required: true                            # proposal A: required in every contract
 
   # --- completion_date (App. B) -----------------------------------------------
   - id: completion_date                       # field ID; also {completion_date} in DEADLINE_FIXED and the penalty clauses

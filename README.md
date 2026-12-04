@@ -10,9 +10,11 @@ art. 363 ff. Contract language: English.
 > incomplete sections and requires completion and legal review before use. It is not
 > legal advice. Use fictional data only.
 
-**Status:** all five topics are built (13 clauses, 28 rules): price and payment, completion
+**Status:** all five topics are built (14 clauses, 30 rules): price and payment, completion
 date and delay penalty, acceptance and defects, liability, termination. Without a binding
-date, section 6 of the contract only says that no date and no penalty were agreed.
+date, section 6 of the contract says that no date and no penalty were agreed. Every contract
+also contains the building permit clause PERMIT at the end of section 6; the warning W_PERMIT
+appears unless the permit is granted and final (law student's proposal A).
 
 No AI is used inside the app: every decision comes from a written rule in `data/rules.yaml`
 with its legal source.

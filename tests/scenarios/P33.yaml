@@ -11,7 +11,7 @@ answers:                                      # what differs from base_project.y
   liability_cap_amount: "50000.00"            # old amount
 expected:                                     # the result the engine must give
   can_generate: true                          # the old amount causes no error
-  clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # statutory liability
+  clauses: [PRICE_FIXED, PAYMENT_ON_COMPLETION, PERMIT, ACCEPTANCE_PROTOCOL, DEFECTS_STANDARD, LIABILITY_LAW, TERMINATION_LAW]  # statutory liability
   errors: []                                  # no R_LIAB_VALUE
   warnings: [W_CONSUMER]                      # no W_LIAB
   ignored_fields: [liability_cap_amount]      # listed as ignored

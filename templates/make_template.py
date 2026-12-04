@@ -468,6 +468,7 @@ def build_template():
     add_control(doc, "{%p if penalty_clause %}")  # only with a delay penalty; otherwise the paragraph is left out
     add_text(doc, "{{ penalty_clause }}")  # slot: PENALTY_CAPPED or PENALTY_UNCAPPED
     add_control(doc, "{%p endif %}")  # end of the condition
+    add_text(doc, "{{ permit_clause }}")  # slot: PERMIT (always; law student's proposal A, building permit)
     doc.add_heading("7 Inspection, acceptance and defects", level=2)  # topic 3; comma added (consistency c)
     add_text(doc, "{{ acceptance_clause }}")  # slot: ACCEPTANCE_PROTOCOL (always)
     add_text(doc, "{{ defects_clause }}")  # slot: DEFECTS_STANDARD (always)

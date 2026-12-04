@@ -60,6 +60,7 @@ def p1_answers():
         "contract_price": Decimal("100000.00"),  # CHF 100,000.00
         "vat_treatment": "included",  # VAT included
         "payment_type": "on_completion",  # payment on delivery
+        "building_permit_status": "granted_final",  # permit granted and final: no W_PERMIT
         "delay_penalty": False,  # no delay penalty (and no binding date)
         "defect_notice_contact": "Muster Bau AG, Werkstrasse 5, 3000 Bern",  # where defect notices go
         "liability_limit": False,  # statutory liability
@@ -150,10 +151,14 @@ def section(text, heading, next_heading):
 
 
 def test_section_6_says_that_nothing_was_agreed_without_date_and_penalty(knowledge):
-    """P1 (handoff E1): no binding date and no penalty, so section 6 has no clause, only the sentence of the template."""
+    """P1 (handoff E1): no binding date and no penalty, so section 6 has the sentence of the template and then
+    only the building permit clause, which is in every contract (proposal A)."""
     text = contract_text(generate(p1_answers(), knowledge))  # generate and read back
     body = section(text, "6 Completion date and delay penalty", "7 Inspection").strip()  # section 6
-    assert body == "No binding completion date and no delay penalty have been agreed."  # only this sentence
+    sentence, permit = body.split("\n", 1)  # the two paragraphs of section 6
+    assert sentence == "No binding completion date and no delay penalty have been agreed."  # the template's sentence
+    assert permit.startswith("The Client is responsible for obtaining the building permit")  # then PERMIT
+    assert permit.endswith("expenses not included in the price.")  # and nothing else
 
 
 def test_section_6_with_date_and_capped_penalty(knowledge):
@@ -166,6 +171,7 @@ def test_section_6_with_date_and_capped_penalty(knowledge):
     assert "CHF 700.00 per calendar week of delay" in body  # PENALTY_CAPPED
     assert "limited to 5% of the agreed base of CHF 100,000.00" in body  # base from the contract price
     assert "No binding completion date" not in body  # the sentence for "nothing agreed" is left out
+    assert body.strip().endswith("expenses not included in the price.")  # PERMIT closes section 6 (proposal A)
     assert "{" not in body and "}" not in body  # no gap left
 
 
