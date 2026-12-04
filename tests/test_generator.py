@@ -142,6 +142,7 @@ def test_no_section_is_marked_as_not_generated(knowledge):
     """All five topics are built, so the old "Not generated" marker is gone (law packet Task 14 no longer needed)."""
     text = contract_text(generate(p1_answers(), knowledge))  # generate and read back
     assert "Not generated in this prototype." not in text  # no marker left
+    assert "may contain incomplete sections" not in text  # the prototype note no longer says so
     assert "7 Inspection, acceptance and defects" in text  # heading with the comma (consistency c)
 
 
@@ -179,10 +180,24 @@ def test_sections_7_and_8_hold_their_clauses(knowledge):
     """P1: section 7 has the acceptance protocol and the defects clause, section 8 statutory liability."""
     text = contract_text(generate(p1_answers(), knowledge))  # generate and read back
     seven = section(text, "7 Inspection, acceptance and defects", "8 Liability")  # section 7
-    assert "record the delivery date, acceptance position, defects and reservations in a protocol" in seven  # ACCEPTANCE_PROTOCOL
+    assert "any disputed acceptance position, defects and reservations in a protocol" in seven  # ACCEPTANCE_PROTOCOL 1.1
+    assert "Statutory acceptance can occur without a signed protocol." in seven  # ACCEPTANCE_PROTOCOL 1.1
+    assert "Apparent defects must be notified within 60 days after delivery;" in seven  # DEFECTS_STANDARD 1.2
+    assert "five years from acceptance" in seven  # DEFECTS_STANDARD 1.2: limitation from acceptance (CO 371(2))
     assert "be sent to Muster Bau AG, Werkstrasse 5, 3000 Bern;" in seven  # DEFECTS_STANDARD with the contact
     eight = section(text, "8 Liability", "9 Termination")  # section 8
     assert "This clause introduces no contractual cap or exclusion." in eight  # LIABILITY_LAW
+
+
+def test_deadline_clause_has_no_double_space_and_no_line_break(knowledge):
+    """DEADLINE_FIXED 1.1: no trailing space or extra indentation in the YAML puts a double space or a line break in the text."""
+    answers = {**p1_answers(), "completion_date": date(2027, 6, 30),  # a binding date selects DEADLINE_FIXED
+               "completion_definition": "All agreed Works ready for handover"}  # what must be ready
+    records = evaluate(answers, knowledge)["selected_clauses"]  # the review records with the filled texts
+    deadline = next(record["text"] for record in records if record["clause_id"] == "DEADLINE_FIXED")  # its filled text
+    assert "  " not in deadline  # no double space
+    assert "\n" not in deadline  # no line break inside the clause
+    assert deadline.endswith("The Contractor shall notify the Client of such a cause promptly.")  # one sentence
 
 
 def test_section_8_with_a_liability_cap(knowledge):

@@ -6,9 +6,8 @@ contract clauses, explains why each clause was chosen, and creates the construct
 contract as a Word file. Swiss law: contract for work, Code of Obligations (CO / OR)
 art. 363 ff. Contract language: English.
 
-> **Academic prototype for seminar demonstration.** The generated contract may contain
-> incomplete sections and requires completion and legal review before use. It is not
-> legal advice. Use fictional data only.
+> **Academic prototype for seminar demonstration.** The generated contract requires legal
+> review before use. It is not legal advice. Use fictional data only.
 
 **Status:** all five topics are built: price and payment, completion date and delay penalty,
 acceptance and defects, liability, termination (33 questions, 14 clauses, 31 rules, 47 legal
