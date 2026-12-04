@@ -1,0 +1,509 @@
+# =============================================================================
+# sources.yaml - legal sources and citations of the Construction Contract Generator
+# -----------------------------------------------------------------------------
+# What this file is for:
+#   It lists the legal sources (laws and official guidance) that our clauses and
+#   rules rely on, and the exact article/paragraph citations taken from them.
+# How it fits into the project:
+#   clauses.yaml and rules.yaml point to the citation IDs below (e.g. CO_374).
+#   The review screen shows the citation label, its summary, the source title and
+#   the link. Sources are NEVER printed in the contract text (handoff App. C,
+#   "Review record required for every selected clause").
+# Which documents it implements:
+#   - Legal handoff Appendix F: source register (S1, S2, S4); its S5 (BGE 117 II 273) is
+#     kept under BGER with the other court decisions (team decision)
+#   - Law packet (Legal_Todo_Responses_EN) Task 1: S4 keeps two links
+#   - Law packet Task 2: citations of the 4 clauses and the topic 1 rules
+#   - Legal handoff note sheet 1 "Articles" and "Consumer point": citation summaries
+#   - Legal handoff note sheet 5 "Articles" and "Consumer point": summaries of the topic 5 citations
+#   - Diagrams PDF chapter 8: ER entities LEGAL_SOURCE and CITATION
+#   - Legal handoff note sheets 2, 3 and 4 "Articles" and "Default rule", App. A6:
+#     summaries of the topic 2-4 citations
+#   - Research document "Price, Payment and Termination" (Nicholas, 4 Nov 2026),
+#     section 6 and sources list: court decisions, their meaning and their links
+#   - Research documents on topics 2, 3 and 4 (Nicholas, 10 Nov 2026), "Interpretation"
+#     sections and sources lists: the court decisions of topics 2-4 and their links
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     source SPA and the citations of clause PERMIT and rule W_PERMIT
+# Scope: all five topics.
+# =============================================================================
+
+# Version of the legal basis used by this rule package (decision D12).
+# It is the date of the official CO consolidation (S1).
+# Written in quotes so that YAML keeps it as text and not as a date.
+law_version: "2026-10-01"
+
+# -----------------------------------------------------------------------------
+# Legal sources (ER entity LEGAL_SOURCE): one entry per document.
+# -----------------------------------------------------------------------------
+sources:
+
+  # --- S1: the controlling legal text (handoff App. F) -----------------------
+  - id: S1                                    # source ID from handoff App. F; never change it
+    title: "Swiss Code of Obligations SR 220"  # name of the source, copied from App. F
+    # description of the source, copied from App. F
+    note: "Official German consolidation dated 1 October 2026. Controlling research text."
+    version_date: 2026-10-01                  # date of the version we use (YAML reads it as a date)
+    accessed_on: 2026-10-08                   # App. F: all web sources were accessed on 8 October 2026
+    reading_aid: S2                           # App. F: S2 is the English reading aid for S1 (optional key)
+    # link to the official PDF (German), given by the law student
+    url: "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/27/317_321_377/20261001/de/pdf-a/fedlex-data-admin-ch-eli-cc-27-317_321_377-20261001-de-pdf-a.pdf"
+
+  # --- S2: English reading aid of S1 (handoff App. F) -------------------------
+  - id: S2                                    # source ID from handoff App. F
+    title: "Fedlex English Code of Obligations"  # copied from App. F
+    # description copied from App. F: the English text is not legally binding
+    note: "Translation dated 1 January 2026. The relevant English provisions were cross-checked with S1. English is not an official language of the Confederation; the translation has no legal force."
+    version_date: 2026-01-01                  # date of the translation (App. F)
+    accessed_on: 2026-10-08                   # App. F access date
+    # link to the official PDF (English), given by the law student
+    url: "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/27/317_321_377/20260101/en/pdf-a/fedlex-data-admin-ch-eli-cc-27-317_321_377-20260101-en-pdf-a.pdf"
+
+  # --- S4: consumer standard terms (handoff App. F, law packet Task 1) --------
+  - id: S4                                    # source ID from handoff App. F
+    title: "UWG article 8 and SECO standard terms guidance"  # copied from App. F
+    # description copied from App. F
+    note: "Federal Act against Unfair Competition, SR 241, Art. 8; SECO explains the consumer standard-term imbalance test and case-specific court assessment."
+    version_date: null                        # App. F gives no version date for S4 (null = not known)
+    accessed_on: 2026-10-08                   # App. F access date
+    # link to the SECO guidance page (it explains the issue), given by the law student
+    url: "https://www.seco.admin.ch/de/missbraeuchliche-geschaeftsbedingungen"
+    # link to the law itself (UWG, SR 241) on Fedlex; law packet Task 1: "the statute is the legal source"
+    # optional key, used only by S4
+    url_statutory_text: "https://www.fedlex.admin.ch/eli/cc/1988/223_223_223/de"  # given by the law student
+
+  # --- SPA: building permit (law student, proposal A, professor's feedback of 7 November) --
+  - id: SPA                                   # own ID (not in the App. F register), like BGER
+    title: "Spatial Planning Act SR 700"      # Federal Act on Spatial Planning (German: RPG)
+    # description from the law student's proposal A
+    note: "Art. 22 SPA: building permit requirement. Procedure and sanctions (stop order, fine, restoration) follow cantonal building law; in Fribourg the LATeC (RSF 710.1)."
+    version_date: 2026-07-01                  # consolidation in force on 4 December 2026 (Fedlex)
+    accessed_on: 2026-12-04                   # the day the article was read on Fedlex
+    url: "https://www.fedlex.admin.ch/eli/cc/1979/1573_1573_1573/de"  # official German text on Fedlex (the Fedlex check uses its ELI)
+
+  # --- BGER: court decisions (research document, not part of handoff App. F) --
+  - id: BGER                                  # own ID instead of a number, so it cannot collide with the App. F register
+    title: "Swiss Federal Supreme Court decisions"  # the court behind every decision below
+    # from the research document: the decisions were read through English summaries and translation
+    note: "Published only in an official language (German, French or Italian); there is no official English version. The exact wording should be checked in the original."
+    version_date: null                        # each decision has its own date, in its label
+    accessed_on: 2026-11-06                   # the day the links of the decisions below were opened and checked
+    url: "https://www.bger.ch"                # the court's website; each decision has its own link in its citation
+
+# -----------------------------------------------------------------------------
+# Citations (ER entity CITATION): one entry per article or paragraph range,
+# exactly as the law packet (Task 2) lists them (decisions D11 and R5).
+# Article and paragraph are stored separately from the source URL (handoff App. F).
+# Only the citations used by the clauses and rules are listed here.
+# -----------------------------------------------------------------------------
+citations:
+
+  # Art. 363 CO - used by clause PRICE_FIXED (law packet Task 2: "CO 363")
+  - id: CO_363                                # citation ID: law + article (+ paragraphs if only some are meant)
+    source: S1                                # source the article is in (must be an ID from "sources")
+    article: "363"                            # article number as text (articles can look like "40a")
+    paragraph: null                           # paragraph(s) as text, e.g. "2", "1bis" or a range "1-3"; null = whole article
+    label: "Art. 363 CO"                      # how the citation is shown on the review screen
+    summary: "the Client pays for the agreed result."  # copied from handoff note sheet 1 "Articles"
+
+  # Art. 372 CO, whole article - used by rule R_PAY (law packet Task 2: "S1 CO 372")
+  - id: CO_372                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "372"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 372 CO"                      # shown on the review screen
+    summary: "remuneration is due on delivery, or delivery of separately priced parts."  # note sheet 1
+
+  # Art. 372 para. 1-2 CO - used by clauses PAYMENT_ON_COMPLETION and PAYMENT_MILESTONE (packet: "CO 372(1)-(2)")
+  - id: CO_372_1_TO_2                         # citation ID with a paragraph range
+    source: S1                                # Code of Obligations
+    article: "372"                            # article number
+    paragraph: "1-2"                          # paragraphs 1 to 2
+    label: "Art. 372 para. 1-2 CO"            # shown on the review screen
+    summary: "remuneration is due on delivery, or delivery of separately priced parts."  # note sheet 1
+
+  # Art. 373 para. 1-3 CO - used by clause PRICE_FIXED (packet: "CO 373(1)-(3)")
+  - id: CO_373_1_TO_3                         # citation ID with a paragraph range
+    source: S1                                # Code of Obligations
+    article: "373"                            # article number
+    paragraph: "1-3"                          # paragraphs 1 to 3
+    label: "Art. 373 para. 1-3 CO"            # shown on the review screen
+    summary: "an agreed fixed price normally binds both parties."  # note sheet 1
+
+  # Art. 373 para. 1 CO - used by rule W_FIXED (law student's new warning)
+  - id: CO_373_1                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "373"                            # article number
+    paragraph: "1"                            # the Contractor bears higher costs
+    label: "Art. 373 para. 1 CO"              # shown on the review screen
+    summary: "with a fixed price the Contractor must finish the work for that sum and cannot ask for more, even if labour or expenses were higher than planned."  # Fedlex, German text
+
+  # Art. 374 CO, whole article - used by clauses PRICE_ESTIMATE, PAYMENT_MILESTONE and rules R_PRICE, W_PRICE
+  - id: CO_374                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "374"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 374 CO"                      # shown on the review screen
+    summary: "no fixed price means value of work and Contractor expenses."  # note sheet 1
+
+  # Art. 375 CO, whole article - used by rule W_PRICE (packet: "S1 CO 374-375") and clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
+  - id: CO_375                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "375"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 375 CO"                      # shown on the review screen
+    summary: "a disproportionate estimate overrun gives remedies, with special rules for building on the Client’s land."  # note sheet 1
+
+  # Art. 375 para. 1-2 CO - used by clause PRICE_ESTIMATE (packet: "CO 375(1)-(2)")
+  - id: CO_375_1_TO_2                         # citation ID with a paragraph range
+    source: S1                                # Code of Obligations
+    article: "375"                            # article number
+    paragraph: "1-2"                          # paragraphs 1 to 2
+    label: "Art. 375 para. 1-2 CO"            # shown on the review screen
+    summary: "a disproportionate estimate overrun gives remedies, with special rules for building on the Client’s land."  # note sheet 1
+
+  # Art. 8 UWG - used by rule W_CONSUMER (packet: "S4 UWG Art. 8")
+  - id: UWG_8                                 # citation ID
+    source: S4                                # UWG / SECO guidance
+    article: "8"                              # article number
+    paragraph: null                           # whole article
+    label: "Art. 8 UWG"                       # shown on the review screen
+    # copied from handoff note sheet 1 "Consumer point" (without the "[S4]" marker)
+    summary: "Review one-sided standard terms under UWG 8 where the Client qualifies as a consumer; private status alone is not a complete legal assessment."
+
+  # ---------------------------------------------------------------------------
+  # Topic 5 "Termination": the articles named in App. C (rules) and App. D ("Basis"
+  # lines and the statutory reservation in the termination clauses). Summaries are
+  # copied from handoff note sheet 5.
+  # ---------------------------------------------------------------------------
+
+  # Art. 107-108 CO - used by rule W_CURE (App. C: "CO 107–108")
+  - id: CO_107_TO_108                         # citation ID with an article range
+    source: S1                                # Code of Obligations
+    article: "107-108"                        # article range as text
+    paragraph: null                           # whole articles
+    label: "Art. 107-108 CO"                  # shown on the review screen
+    summary: "default, cure and withdrawal consequences."  # note sheet 5, entry "CO 107–109"
+
+  # Art. 107-109 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE (App. D "Basis")
+  - id: CO_107_TO_109                         # citation ID with an article range
+    source: S1                                # Code of Obligations
+    article: "107-109"                        # article range as text
+    paragraph: null                           # whole articles
+    label: "Art. 107-109 CO"                  # shown on the review screen
+    summary: "default, cure and withdrawal consequences."  # note sheet 5
+
+  # Art. 366 para. 1 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE (App. D "listed statutory exit/risk provisions")
+  - id: CO_366_1                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "366"                            # article number
+    paragraph: "1"                            # note sheet 5 names paragraph 1
+    label: "Art. 366 para. 1 CO"              # shown on the review screen
+    summary: "the Client may withdraw before the agreed date if the Contractor starts late or falls so far behind that timely completion is no longer possible."  # note sheet 5
+
+  # Art. 373 para. 2 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE and rule W_FIXED
+  - id: CO_373_2                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "373"                            # article number
+    paragraph: "2"                            # extraordinary circumstances
+    label: "Art. 373 para. 2 CO"              # shown on the review screen
+    summary: "court-authorised extraordinary-circumstance relief."  # note sheet 5
+
+  # Art. 376 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
+  - id: CO_376                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "376"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 376 CO"                      # shown on the review screen
+    summary: "accidental destruction risk."   # note sheet 5
+
+  # Art. 377 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
+  - id: CO_377                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "377"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 377 CO"                      # shown on the review screen
+    summary: "Client withdrawal before completion with payment and full indemnity."  # note sheet 5
+
+  # Art. 378 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
+  - id: CO_378                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "378"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 378 CO"                      # shown on the review screen
+    summary: "impossibility arising on the Client’s side."  # note sheet 5
+
+  # Art. 379 CO - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE
+  - id: CO_379                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "379"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 379 CO"                      # shown on the review screen
+    summary: "death/incapacity of a personally essential Contractor."  # note sheet 5
+
+  # ---------------------------------------------------------------------------
+  # Topics 2-4: the articles named in the App. D "Basis" lines and in App. C.
+  # Summaries are copied from handoff note sheets 2, 3 and 4 (CO 366(2): App. A6).
+  # ---------------------------------------------------------------------------
+
+  # Art. 97-101 CO - used by clause LIABILITY_LAW (App. D "Basis": CO 97–101)
+  - id: CO_97_TO_101                          # citation ID with an article range
+    source: S1                                # Code of Obligations
+    article: "97-101"                         # article range as text
+    paragraph: null                           # whole articles
+    label: "Art. 97-101 CO"                   # shown on the review screen
+    summary: "contract damages need breach, loss and causation; fault is presumed under CO 97."  # note sheet 4 "Default rule"
+
+  # Art. 100 CO - used by clause LIABILITY_CAP and rule W_LIAB
+  - id: CO_100                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "100"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 100 CO"                      # shown on the review screen
+    summary: "advance exclusion of own intent/gross negligence is void."  # note sheet 4
+
+  # Art. 101 CO - used by clause LIABILITY_CAP and rule W_LIAB
+  - id: CO_101                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "101"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 101 CO"                      # shown on the review screen
+    summary: "auxiliary-person liability has its own exclusion rules."  # note sheet 4
+
+  # Art. 102 CO - used by clause DEADLINE_FIXED
+  - id: CO_102                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "102"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 102 CO"                      # shown on the review screen
+    summary: "default follows a reminder or expiry of an agreed fixed date."  # note sheet 2
+
+  # Art. 160 CO - used by clauses PENALTY_CAPPED, PENALTY_UNCAPPED, ACCEPTANCE_PROTOCOL and rule R_PEN_01
+  - id: CO_160                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "160"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 160 CO"                      # shown on the review screen
+    summary: "a time penalty may accompany performance, subject to reservation."  # note sheet 2
+
+  # Art. 161 CO - used by clauses PENALTY_CAPPED and PENALTY_UNCAPPED
+  - id: CO_161                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "161"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 161 CO"                      # shown on the review screen
+    summary: "no loss is needed for the penalty; excess loss requires proof of fault."  # note sheet 2
+
+  # Art. 163 CO - used by clauses PENALTY_CAPPED, PENALTY_UNCAPPED and rule W_PEN
+  - id: CO_163                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "163"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 163 CO"                      # shown on the review screen
+    summary: "parties set the amount, but courts reduce excess."  # note sheet 2
+
+  # Art. 364 CO - used by clause LIABILITY_LAW (App. D "Basis": CO 364–371)
+  - id: CO_364                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "364"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 364 CO"                      # shown on the review screen
+    summary: "Contractor care duties."         # note sheet 4
+
+  # Art. 365 CO - used by clauses DEADLINE_FIXED and LIABILITY_LAW
+  - id: CO_365                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "365"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 365 CO"                      # shown on the review screen
+    summary: "materials and duty to warn."     # note sheet 4
+
+  # Art. 366 para. 2 CO - used by clause DEFECTS_STANDARD
+  - id: CO_366_2                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "366"                            # article number
+    paragraph: "2"                            # repair by a third party
+    label: "Art. 366 para. 2 CO"              # shown on the review screen
+    summary: "its repair procedure is used by analogy for defects under CO 368(2)."  # handoff App. A6
+
+  # Art. 367 CO - used by clauses ACCEPTANCE_PROTOCOL and DEFECTS_STANDARD
+  - id: CO_367                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "367"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 367 CO"                      # shown on the review screen
+    summary: "prompt inspection and protected 60-day notice for immovable works."  # note sheet 3
+
+  # Art. 368 CO - used by clause DEFECTS_STANDARD
+  - id: CO_368                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "368"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 368 CO"                      # shown on the review screen
+    summary: "defect remedies; advance restriction of free repair for building defects is invalid."  # note sheet 3
+
+  # Art. 369 CO - used by clause DEFECTS_STANDARD
+  - id: CO_369                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "369"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 369 CO"                      # shown on the review screen
+    summary: "Client-caused defects may remove remedies."  # note sheet 3
+
+  # Art. 370 CO - used by clauses ACCEPTANCE_PROTOCOL and DEFECTS_STANDARD
+  - id: CO_370                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "370"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 370 CO"                      # shown on the review screen
+    summary: "approval affects visible defects; latent immovable defects have 60-day notice after discovery."  # note sheet 3
+
+  # Art. 371 CO - used by clause DEFECTS_STANDARD
+  - id: CO_371                                # citation ID
+    source: S1                                # Code of Obligations
+    article: "371"                            # article number
+    paragraph: null                           # whole article
+    label: "Art. 371 CO"                      # shown on the review screen
+    summary: "defect claims for an immovable work prescribe five years after completion of the work; this period cannot be changed to the Client's detriment"  # note sheet 3
+
+  # ---------------------------------------------------------------------------
+  # Building permit: the legal basis of the law student's proposal A (clause PERMIT,
+  # rule W_PERMIT). Summaries follow the proposal and the German text on Fedlex.
+  # ---------------------------------------------------------------------------
+
+  # Art. 22 para. 1 SPA - used by clause PERMIT and rule W_PERMIT (proposal A: "Permit requirement")
+  - id: SPA_22_1                              # citation ID with one paragraph
+    source: SPA                               # Spatial Planning Act
+    article: "22"                             # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 22 para. 1 SPA"              # shown on the review screen
+    summary: "buildings and installations may only be built or changed with an official permit."  # Fedlex, German text
+
+  # Art. 22 para. 3 SPA - used by clause PERMIT and rule W_PERMIT (proposal A: "Procedure and sanctions")
+  - id: SPA_22_3                              # citation ID with one paragraph
+    source: SPA                               # Spatial Planning Act
+    article: "22"                             # article number
+    paragraph: "3"                            # paragraph 3 only
+    label: "Art. 22 para. 3 SPA"              # shown on the review screen
+    summary: "cantonal law is reserved: procedure and sanctions (stop order, fine, restoration) follow cantonal building law, in Fribourg the LATeC (RSF 710.1)."  # proposal A
+
+  # Art. 19 para. 1 CO - used by clause PERMIT (proposal A: allocation to the Client, time extension, termination right)
+  - id: CO_19_1                               # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "19"                             # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 19 para. 1 CO"               # shown on the review screen
+    summary: "the parties may agree the content of the contract freely within the limits of the law."  # Fedlex, German text
+
+  # Art. 119 para. 1-2 CO - used by clause PERMIT (proposal A: refused permit without a clause)
+  - id: CO_119_1_TO_2                         # citation ID with a paragraph range
+    source: S1                                # Code of Obligations
+    article: "119"                            # article number
+    paragraph: "1-2"                          # paragraphs 1 to 2
+    label: "Art. 119 para. 1-2 CO"            # shown on the review screen
+    summary: "if performance becomes impossible without the obligor's fault, the claim ends and the counter-performance not yet received is lost."  # Fedlex, German text
+
+  # Art. 163 para. 2 CO - used by clause PERMIT (proposal A: no penalty for permit delay)
+  - id: CO_163_2                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "163"                            # article number
+    paragraph: "2"                            # paragraph 2 only
+    label: "Art. 163 para. 2 CO"              # shown on the review screen
+    summary: "unless agreed otherwise, no penalty is owed if performance became impossible through a circumstance the obligor is not responsible for."  # Fedlex, German text
+
+  # Art. 378 para. 1 CO - used by clause PERMIT (proposal A: the clause follows its solution)
+  - id: CO_378_1                              # citation ID with one paragraph
+    source: S1                                # Code of Obligations
+    article: "378"                            # article number
+    paragraph: "1"                            # paragraph 1 only
+    label: "Art. 378 para. 1 CO"              # shown on the review screen
+    summary: "if completion becomes impossible through chance on the Client's side, the Contractor is paid for the work done and for expenses not included in the price."  # Fedlex, German text
+
+  # ---------------------------------------------------------------------------
+  # Court decisions: citations with their own "url". The review screen shows the
+  # label, the one-sentence summary and a "See court decision" link.
+  # "article" and "paragraph" name the CO article the decision interprets.
+  # Each summary is shortened from the research document, section 6, and was
+  # compared with the decision text.
+  # ---------------------------------------------------------------------------
+
+  # BGE 104 II 314 - used by clause PRICE_FIXED (it reserves Art. 373 para. 2 CO) and rule W_FIXED
+  - id: BGE_104_II_314                        # citation ID: the decision's reference
+    source: BGER                              # Federal Supreme Court
+    article: "373"                            # the article the decision interprets
+    paragraph: "2"                            # extraordinary circumstances
+    label: "BGE 104 II 314 (1978)"            # shown on the review screen
+    summary: "a court raises a fixed price only if there is a gross, obvious imbalance between the value of the work and the price; the test is strict because every fixed price involves some speculation."  # research document, section 6
+    url: "https://servat.unibe.ch/dfr/bge/c2104314.html"  # link from the research document (full text, German)
+
+  # BGE 113 II 513 - used by clause PRICE_FIXED (it reserves Art. 373 para. 2 CO)
+  - id: BGE_113_II_513                        # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "373"                            # the article the decision interprets
+    paragraph: "2"                            # extraordinary circumstances
+    label: "BGE 113 II 513 (1987)"            # shown on the review screen
+    summary: "in a unit-price contract, twice the planned quantity alone did not justify a higher price, but a deadline shortened after an accident could."  # research document, section 6
+    url: "https://www.servat.unibe.ch/dfr/bge/c2113513.html"  # link from the research document (full text, Italian)
+
+  # BGE 115 II 460 - used by clause PRICE_ESTIMATE and the estimate case of rule W_PRICE
+  - id: BGE_115_II_460                        # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "375"                            # the article the decision interprets
+    paragraph: "2"                            # price reduction for building on the Client's land
+    label: "BGE 115 II 460 (1989)"            # shown on the review screen
+    summary: "the 10 % tolerance for an estimate overrun is only a rule of thumb, not a rigid scheme; the court accepted 20 % where the estimate was rough and the Client had expertise."  # research document, section 6
+    url: "https://app.omnilex.ai/de/sources/court-decision/ch-bge--115-ii-460/tolerance-threshold-for-cost-overruns-in-construction-contracts"  # link from the research document
+
+  # 4A_15/2011 - used by clause PRICE_ESTIMATE and the estimate cases of rules R_PRICE and W_PRICE
+  - id: BGER_4A_15_2011                       # citation ID (not published in the BGE collection, so no "BGE" in the name)
+    source: BGER                              # Federal Supreme Court
+    article: "375"                            # the article the decision applies by analogy
+    paragraph: null                           # whole article
+    label: "4A_15/2011 (2011)"                # shown on the review screen
+    summary: "the limit of an overrun depends on what the Client could rely on; Art. 375 CO can apply by analogy to a non-binding estimate given to inform the Client."  # research document, section 6
+    url: "https://app.omnilex.ai/de/sources/court-decision/ch-bger--4a-15-2011/4a152011"  # link from the research document
+
+  # BGE 117 II 273 - used by clauses TERMINATION_LAW and TERMINATION_FOR_CAUSE (both contain the Art. 377 CO baseline)
+  - id: BGE_117_II_273                        # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "377"                            # the article the decision interprets
+    paragraph: null                           # whole article
+    label: "BGE 117 II 273 (1991)"            # shown on the review screen
+    summary: "the Client can terminate at any time before completion, but not for free: no fault is needed, and the indemnity can include the Contractor’s lost profit; a changed building plan or financial reasons are no important reason to avoid it."  # research document, section 6; handoff App. A8
+    url: "https://servat.unibe.ch/dfr/bge/c2117273.html"  # link from the research document (full text, German)
+
+  # BGE 114 II 264 - used by clauses PENALTY_CAPPED, PENALTY_UNCAPPED and rule W_PEN
+  - id: BGE_114_II_264                        # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "163"                            # the article the decision interprets
+    paragraph: "3"                            # reduction of an excessive penalty
+    label: "BGE 114 II 264 (1988)"            # shown on the review screen
+    summary: "a court reduces an excessive penalty only with restraint, where there is a gross disproportion to the Client's interest in the full penalty; the Contractor must prove the grounds for a reduction."  # research document topic 2, section 8
+    url: "https://www.servat.unibe.ch/dfr/bge/c2114264.html"  # link from the research document (full text, German)
+
+  # BGE 97 II 350 - used by clauses PENALTY_CAPPED, PENALTY_UNCAPPED and ACCEPTANCE_PROTOCOL
+  - id: BGE_97_II_350                         # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "160"                            # the article the decision interprets
+    paragraph: "2"                            # reservation of the penalty
+    label: "BGE 97 II 350 (1971)"             # shown on the review screen
+    summary: "the Client loses a delay penalty by accepting the Works without reservation; the reservation must be made at the latest on acceptance, and taking the Works into use without a defect notice can count as acceptance."  # research documents topics 2 and 3
+    url: "https://app.omnilex.ai/de/sources/court-decision/ch-bge--97-ii-350/timely-reservation-required-for-contractual-penalty-under-art-160-or"  # link from the research documents
+
+  # BGE 95 II 43 - used by clauses LIABILITY_LAW and LIABILITY_CAP
+  - id: BGE_95_II_43                          # citation ID
+    source: BGER                              # Federal Supreme Court
+    article: "101"                            # auxiliary persons (the decision also covers CO 369 and 44)
+    paragraph: null                           # whole article
+    label: "BGE 95 II 43 (1969)"              # shown on the review screen
+    summary: "the Contractor answers for its auxiliary persons; a warning under CO 369 must be clear and reach the right person, and the Client's own share of fault, including that of its architect, reduces the damages."  # research document topic 4, section 6
+    url: "https://servat.unibe.ch/dfr/bge/c2095043.html"  # link from the research document (full text, German)
+
+  # 4C.92/2007 - used by clause LIABILITY_CAP
+  - id: BGER_4C_92_2007                       # citation ID (not published in the BGE collection)
+    source: BGER                              # Federal Supreme Court
+    article: "100"                            # gross negligence
+    paragraph: "1"                            # advance exclusion is void
+    label: "4C.92/2007 (2007)"                # shown on the review screen
+    summary: "negligence is gross where the breached duties of care were elementary and would have been obvious to any reasonable person in the same position."  # research document topic 4, section 6
+    url: "https://app.omnilex.ai/pt/sources/court-decision/ch-bger--4c-92-2007/4c922007"  # link from the research document

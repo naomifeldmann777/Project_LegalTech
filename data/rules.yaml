@@ -1,0 +1,509 @@
+# =============================================================================
+# rules.yaml - the if-then rules of the Construction Contract Generator
+# -----------------------------------------------------------------------------
+# What this file is for:
+#   It lists every rule of topic 1: rules that block generation (R_, errors),
+#   rules that warn (W_, warnings) and rules that select clauses (SEL_).
+# How it fits into the project:
+#   - engine.py reads these rules and applies them to the answers of the
+#     questionnaire, in the order of "step" (diagrams PDF chapter 2).
+#   - Field IDs come from parameters.yaml, clause IDs from clauses.yaml and
+#     citation IDs from sources.yaml.
+#   - Special checks named under "check" are small Python functions in checks.py.
+# Which documents it implements:
+#   - Legal handoff Appendix C: rule IDs, types, conditions, LAW/PRODUCT basis
+#   - Diagrams PDF chapter 2 (engine steps) and chapter 3 (topic 1 flowchart)
+#   - Law packet (Legal_Todo_Responses_EN): citations (Task 2 and page 12),
+#     messages (Task 9) and selection reasons (Task 10)
+#   - Law student's proposal A "Building permit" (professor's feedback, 7 November):
+#     W_PERMIT (message word for word) and SEL_PERMIT
+#   - Law student's warning W_FIXED for a fixed price (message word for word)
+# Decisions used: D6, D7, D16, D18, D19, D20, D24, D28, D41, D42, R6.
+# Wording status: messages and reasons are approved by the law student (December 2026).
+# Change rule: raise a rule's "version" whenever its condition or message changes.
+# -----------------------------------------------------------------------------
+# HOW TO READ A RULE
+#   type      select (adds a clause), require or error (blocks "Generate"),
+#             warning (shows a warning, "Generate" stays possible)
+#   step      engine step from diagrams PDF ch. 2: 1 = input errors, 2 = warnings,
+#             3 = select clauses, 5 = final safety checks
+#   category  LAW (mandatory law) or PRODUCT (the app needs it); R_ and W_ rules only
+#   cases     the different ways an R_ or W_ rule can fire; each case has:
+#               when     the condition (see below)
+#               field    the question the message is shown next to
+#               check    optional: name of a special check in checks.py; the case then
+#                        fires once for every field the check reports
+#               message  optional: replaces the rule's "message" for this case
+#               citations  optional: extra legal basis of this case only, added to the
+#                        rule's "citations" (e.g. a court decision on this case alone)
+# CONDITIONS ("when") are written as data, never as Python code (decision D6):
+#   {field: X, op: OP, value: V}   compare the answer of field X with V
+#     OP = equals, not_equals, less_than, at_most, greater_than, at_least, one_of
+#   {field: X, op: is_empty} / {field: X, op: is_filled}   no value / a value
+#   all: [...]  every condition in the list is true (AND)
+#   any: [...]  at least one condition in the list is true (OR)
+#   not: {...}  the condition is false (NOT)
+#   {always: true}  always true
+#   Missing answers: an order comparison (less_than, at_most, ...) with a missing
+#   answer is false, so a missing answer is only reported once, by R_REQUIRED;
+#   not_equals with a missing answer is true.
+#   Inactive answers (parameters.yaml "active_when") are removed before any rule runs.
+# =============================================================================
+
+rules:
+
+  # ===== Step 1: input errors (block "Generate") ==============================
+
+  # --- R_SCOPE (App. C): the project is outside the prototype scope -----------
+  - id: R_SCOPE                               # rule ID from App. C; never change it
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step (diagrams ch. 2)
+    category: PRODUCT                         # App. C basis: "PRODUCT scope"
+    topic: null                               # applies to the whole project, not one topic
+    version: "1.0"                            # rule version (handoff App. E)
+    citations: []                             # law packet: no statutory rule asserted
+    # message shown to the user (law packet Task 9), used by every case below
+    message: "This project is outside the prototype scope. Correct the scope answers or stop; the tool does not assess this type of contract."
+    cases:                                    # App. C: date before 2026-01-01, unsupported work_category, scope_confirmed not true
+      - when: {field: contract_date, op: less_than, value: 2026-01-01}  # contract concluded before 2026
+        field: contract_date                  # message is shown next to this question
+      - when: {field: work_category, op: not_equals, value: immovable_residential_building}  # also true when unanswered (D16)
+        field: work_category                  # message next to work_category
+      - when: {field: scope_confirmed, op: not_equals, value: true}  # false or unanswered (D16)
+        field: scope_confirmed                # message next to scope_confirmed
+
+  # --- R_REQUIRED (App. C): an active required field is missing ---------------
+  - id: R_REQUIRED                            # rule ID from App. C
+    type: require                             # App. C type "require"; blocks "Generate" like an error
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT integrity"
+    topic: null                               # whole project
+    version: "1.0"                            # rule version
+    citations: []                             # law packet: no statutory rule asserted
+    message: "Complete the highlighted active field before generating the document."  # law packet Task 9
+    # engine.py step 4 also reports a clause placeholder that stays unfilled under this rule ID (App. C)
+    cases:
+      - when: {always: true}                  # checked for every project
+        check: missing_required_fields        # active required field empty, answer not allowed, or list row incomplete;
+                                              # skips fields with "checked_by" in parameters.yaml (D16)
+
+  # --- R_PRICE (App. C): price not positive or estimate basis missing ---------
+  - id: R_PRICE                               # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT; CO 374"
+    topic: PRICE_PAYMENT                      # topic 1 (ID from clauses.yaml)
+    version: "1.0"                            # rule version
+    citations: [CO_374]                       # law packet Task 2
+    message: "Enter a positive CHF price or estimate. If you selected an estimate, also explain its pricing basis."  # law packet Task 9
+    cases:
+      - when: {field: contract_price, op: at_most, value: 0}  # price is zero or negative
+        field: contract_price                 # message next to the price
+      - when:                                 # estimate without a pricing basis
+          all:
+            - {field: price_type, op: equals, value: estimate}
+            - {field: estimate_basis, op: is_empty}
+        field: estimate_basis                 # message next to the basis
+        citations: [BGER_4A_15_2011]          # research document, section 6: "Ask how the estimate was calculated"
+
+  # --- R_PAY (App. C): invalid milestone schedule ------------------------------
+  - id: R_PAY                                 # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT"
+    topic: PRICE_PAYMENT                      # topic 1
+    version: "1.0"                            # rule version
+    citations: [CO_372]                       # law packet Task 2
+    message: "Correct the milestone schedule: complete each row, use positive percentages totalling exactly 100, valid invoice days and advance answers, and positive amounts after cent allocation."  # law packet Task 9
+    cases:
+      - when: {field: payment_type, op: equals, value: milestones}  # only for milestone payments
+        check: milestone_problems             # no rows, empty name/trigger, percent not > 0 and <= 100,
+                                              # total not 100, invalid due days, advance unanswered,
+                                              # or an amount not positive after cent rounding
+
+  # --- R_DATE (App. C): completion date not usable -----------------------------
+  - id: R_DATE                                # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT"
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    citations: []                             # App. C names no statutory basis for this PRODUCT rule
+    message: "Enter a completion date on or after the contract date, and describe what must be ready by that date."  # from App. C
+    cases:
+      - when: {field: completion_date, op: is_filled}  # a completion date was entered
+        check: completion_before_contract_date  # App. C: "Date precedes contract_date" (compares two answers)
+      - when:                                 # App. C: "date has no completion_definition"
+          all:
+            - {field: completion_date, op: is_filled}
+            - {field: completion_definition, op: is_empty}
+        field: completion_definition          # message next to the definition
+
+  # --- R_PEN_01 (App. C, E3): penalty without a completion date ----------------
+  - id: R_PEN_01                              # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT clarity; CO 160"; E3: not "Swiss law requires a written date"
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    citations: [CO_160]                       # App. C basis: CO 160
+    message: "A delay penalty needs a binding completion date. This is a requirement of the prototype, not a statement that Swiss law requires a written date."  # from App. C and E3
+    cases:
+      - when:                                 # App. C: "Penalty true and date missing"
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - {field: completion_date, op: is_empty}
+        field: completion_date                # message next to the date
+
+  # --- R_PEN_02 (App. C): penalty details not usable ---------------------------
+  - id: R_PEN_02                              # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT"
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    citations: []                             # App. C names no statutory basis for this PRODUCT rule
+    message: "Enter a positive penalty amount and choose a day or week rate. A maximum must be above 0 (leave it empty for no maximum), and a capped penalty on an estimate needs a positive CHF base."  # from App. C
+    cases:
+      - when:                                 # App. C: "amount ≤ 0" (and a missing amount, D16)
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - any:
+                - {field: penalty_amount, op: is_empty}
+                - {field: penalty_amount, op: at_most, value: 0}
+        field: penalty_amount                 # message next to the amount
+      - when:                                 # App. C: "missing period"
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - {field: penalty_period, op: is_empty}
+        field: penalty_period                 # message next to the period
+      - when:                                 # App. C: "cap ≤ 0"; App. B: 0 never means "uncapped"
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - {field: penalty_cap, op: at_most, value: 0}
+        field: penalty_cap                    # message next to the maximum
+      - when:                                 # App. C: "capped estimate without positive cap basis"
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - {field: penalty_cap, op: is_filled}
+            - {field: price_type, op: equals, value: estimate}
+            - any:
+                - {field: penalty_cap_basis_chf, op: is_empty}
+                - {field: penalty_cap_basis_chf, op: at_most, value: 0}
+        field: penalty_cap_basis_chf          # message next to the base
+
+  # --- R_LIAB_VALUE (App. C): liability cap without a usable amount ------------
+  - id: R_LIAB_VALUE                          # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT"
+    topic: LIABILITY                          # topic 4
+    version: "1.0"                            # rule version
+    citations: []                             # App. C names no statutory basis for this PRODUCT rule
+    message: "Enter a positive CHF amount for the liability cap."  # from App. C
+    cases:
+      - when:                                 # App. C: "Cap selected but value missing/non-positive"
+          all:
+            - {field: liability_limit, op: equals, value: true}
+            - any:
+                - {field: liability_cap_amount, op: is_empty}
+                - {field: liability_cap_amount, op: at_most, value: 0}
+        field: liability_cap_amount           # message next to the amount
+
+  # --- R_TERM (App. C): special termination grounds that are not usable ---------
+  - id: R_TERM                                # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 1                                   # engine step
+    category: PRODUCT                         # App. C basis: "PRODUCT"
+    topic: TERMINATION                        # topic 5
+    version: "1.0"                            # rule version
+    citations: []                             # App. C names no statutory basis for this PRODUCT rule
+    message: "Select at least one supported termination ground and enter a positive whole number of cure days."  # from App. C
+    cases:
+      - when:                                 # special grounds without a selected ground
+          all:
+            - {field: termination_reasons, op: equals, value: true}
+            - {field: selected_termination_reasons, op: is_empty}
+        field: selected_termination_reasons   # message next to the grounds
+      - when:                                 # special grounds without a positive cure period
+          all:
+            - {field: termination_reasons, op: equals, value: true}
+            - any:
+                - {field: cure_period_days, op: is_empty}
+                - {field: cure_period_days, op: at_most, value: 0}
+        field: cure_period_days               # message next to the cure period
+
+  # ===== Step 2: warnings ("Generate" stays possible) ==========================
+
+  # --- W_PRICE (App. C): estimate or advance payment ---------------------------
+  - id: W_PRICE                               # rule ID from App. C
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: PRODUCT                         # law packet page 12 (decision R6)
+    topic: PRICE_PAYMENT                      # shown in the review record of the topic 1 clauses (D28)
+    version: "1.1"                            # rule version
+    citations: [CO_374, CO_375]               # law packet: "S1 CO 374-375"
+    message: null                             # no common message: each case has its own (law packet Task 9)
+    cases:                                    # both cases can fire together; then both messages are shown (D20)
+      - when: {field: price_type, op: equals, value: estimate}  # an estimate was chosen
+        field: price_type                     # message next to the price type
+        message: "The price is approximate, not a fixed ceiling. The final remuneration may differ under the agreed pricing basis. Statutory overrun remedies remain reserved."
+        citations: [BGE_115_II_460, BGER_4A_15_2011]  # research document, section 6: estimate overruns; not for the advance case below
+      - when: {field: payment_type, op: equals, value: milestones}  # only for milestone payments
+        check: any_advance_milestone          # at least one milestone has advance = true
+        message: "This instalment is payable before the corresponding work is performed. This protects your cash flow, but it is one-sided against a private Client, so explain it to the Client. An advance payment does not approve the Works or waive defect rights."
+
+  # --- W_FIXED (law student): the Contractor bears the cost risk of a fixed price --------
+  - id: W_FIXED                               # rule ID from the law student's proposal
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # the basis is statute and case law, like W_PEN
+    topic: PRICE_PAYMENT                      # topic 1: shown in the review record of the price clauses (D28)
+    version: "1.0"                            # rule version
+    citations: [CO_373_1, CO_373_2, BGE_104_II_314]  # the legal basis named in the message
+    message: "With a fixed price you bear the risk of higher labour and material costs (Art. 373(1) CO). A court increases the price only for extraordinary circumstances that were unforeseeable, and applies this strictly (Art. 373(2) CO; BGE 104 II 314). Include your risks in the fixed amount."  # law student, word for word
+    cases:
+      - when: {field: price_type, op: equals, value: fixed}  # law student: "price_type = fixed"
+        field: price_type                     # message next to the price type
+
+  # --- W_CONSUMER (App. C): consumer standard-term review ----------------------
+  - id: W_CONSUMER                            # rule ID from App. C
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # law packet page 12 (decision R6)
+    topic: null                               # whole project; only in the top-level warning list (D28)
+    version: "1.0"                            # rule version
+    citations: [UWG_8]                        # law packet Task 2
+    message: "Consumer standard-term protection may apply. Its application and the assessment of a term depend on the contract purpose, wording and circumstances. A private-person answer alone is not conclusive. This warning does not establish that every term is fair or enforceable."  # law packet Task 9
+    cases:
+      - when: {always: true}                  # every project (D19)
+        field: null                           # not tied to one question
+
+  # --- W_PEN (App. C): delay penalty without a maximum -------------------------
+  - id: W_PEN                                 # rule ID from App. C
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # App. C names only statute, like W_CONSUMER
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    citations: [CO_163, BGE_114_II_264]       # App. C: "CO 163(3)", plus the court decision on judicial reduction
+    message: "No contractual maximum is agreed for the delay penalty. A court can reduce an excessive penalty, but there is no statutory safe rate or percentage."  # from App. C and note sheet 2
+    cases:
+      - when:                                 # App. C: "Penalty true and cap null"
+          all:
+            - {field: delay_penalty, op: equals, value: true}
+            - {field: penalty_cap, op: is_empty}
+        field: penalty_cap                    # message next to the maximum
+
+  # --- W_PERMIT (proposal A): no final building permit yet -------------------------
+  - id: W_PERMIT                              # rule ID from proposal A
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: PRODUCT                         # proposal A: the answer options and the completion-date advice are product choices
+    topic: COMPLETION_PENALTY                 # topic 2, like the clause PERMIT
+    version: "1.0"                            # rule version
+    citations: [SPA_22_1, SPA_22_3]           # proposal A: permit requirement and cantonal sanctions
+    message: "No final building permit is recorded. Do not start permit-dependent work before the permit is final: building without one can lead to a stop order, a fine and an order to restore the previous state. Consider letting the completion date run from the day the permit becomes final."  # proposal A, word for word
+    cases:
+      - when:                                 # proposal A: "when building_permit_status is not granted_final"
+          all:
+            - {field: building_permit_status, op: is_filled}  # only once answered (unanswered: R_REQUIRED alone, D16)
+            - {field: building_permit_status, op: not_equals, value: granted_final}
+        field: building_permit_status         # message next to the permit question
+
+  # --- W_LIAB (App. C): every liability cap needs a review ---------------------
+  - id: W_LIAB                                # rule ID from App. C
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # App. C names only statute, like W_CONSUMER
+    topic: LIABILITY                          # topic 4
+    version: "1.1"                            # rule version; 1.1: auxiliary persons named (law student's proposal D)
+    citations: [CO_100, CO_101, UWG_8]        # App. C: "CO 100(2); UWG 8"; proposal D adds CO 101 (auxiliary persons)
+    # from App. C and note sheet 4; proposal D: auxiliary persons are named openly
+    message: "The cap covers only contractual damages caused by the Contractor’s own slight negligence. It does not cover liability for auxiliary persons such as employees and subcontractors (Art. 101 CO), who do most of the work, so in practice it limits little. Whether it is fair depends on the context and needs review against a private Client; this warning does not certify that the cap is enforceable."
+    cases:
+      - when: {field: liability_limit, op: equals, value: true}  # App. C: "Any cap selected"
+        field: liability_limit                # message next to the question
+
+  # --- W_CURE (App. C): the cure period must be reasonable --------------------
+  - id: W_CURE                                # rule ID from App. C
+    type: warning                             # informs only
+    step: 2                                   # engine step
+    category: LAW                             # App. C names only statute, like W_CONSUMER
+    topic: TERMINATION                        # topic 5
+    version: "1.0"                            # rule version
+    citations: [CO_107_TO_108]                # App. C: "CO 107–108"
+    message: "The cure period must be reasonable in context. No automatic statutory minimum is assumed, and the number alone does not prove that the period is reasonable."  # from App. C and E7
+    cases:
+      - when: {field: termination_reasons, op: equals, value: true}  # App. C: "Special grounds selected"
+        field: cure_period_days               # message next to the cure period
+
+  # ===== Step 3: select clauses ================================================
+  # A SEL_ rule adds one clause. Its ID is "SEL_" + the clause ID (App. C).
+  # SEL_ rules have no citations of their own: the review screen shows the
+  # citations of the clause they select (law packet page 11).
+
+  # --- SEL_PRICE_FIXED ---------------------------------------------------------
+  - id: SEL_PRICE_FIXED                       # rule ID = "SEL_" + clause ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: PRICE_PAYMENT                      # topic 1
+    version: "1.0"                            # rule version
+    clause: PRICE_FIXED                       # the clause this rule adds (ID from clauses.yaml)
+    when: {field: price_type, op: equals, value: fixed}  # App. C: price_type = fixed
+    # plain-language reason shown on the review screen (law packet Task 10)
+    reason: "You selected a fixed price for the agreed Works. PRICE_FIXED applies the fixed-price approach under CO 373 and preserves the stated statutory relief."
+
+  # --- SEL_PRICE_ESTIMATE ------------------------------------------------------
+  - id: SEL_PRICE_ESTIMATE                    # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: PRICE_PAYMENT                      # topic 1
+    version: "1.0"                            # rule version
+    clause: PRICE_ESTIMATE                    # clause added
+    when: {field: price_type, op: equals, value: estimate}  # App. C: price_type = estimate
+    reason: "You selected an approximate price. PRICE_ESTIMATE uses the agreed pricing basis and preserves the statutory overrun remedies under CO 374-375."  # law packet Task 10
+
+  # --- SEL_PAYMENT_ON_COMPLETION -----------------------------------------------
+  - id: SEL_PAYMENT_ON_COMPLETION             # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: PRICE_PAYMENT                      # topic 1
+    version: "1.0"                            # rule version
+    clause: PAYMENT_ON_COMPLETION             # clause added
+    when: {field: payment_type, op: equals, value: on_completion}  # App. C: payment_type = on_completion
+    reason: "You selected payment on delivery. PAYMENT_ON_COMPLETION follows CO 372 and preserves statutory payment defences."  # law packet Task 10
+
+  # --- SEL_PAYMENT_MILESTONE ---------------------------------------------------
+  - id: SEL_PAYMENT_MILESTONE                 # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: PRICE_PAYMENT                      # topic 1
+    version: "1.0"                            # rule version
+    clause: PAYMENT_MILESTONE                 # clause added
+    when: {field: payment_type, op: equals, value: milestones}  # App. C: payment_type = milestones
+    reason: "You selected staged payments. PAYMENT_MILESTONE uses the agreed triggers and invoice periods, with final accounting appropriate to the selected price type."  # law packet Task 10
+
+  # --- SEL_DEADLINE_FIXED ------------------------------------------------------
+  - id: SEL_DEADLINE_FIXED                    # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    clause: DEADLINE_FIXED                    # clause added
+    when: {field: completion_date, op: is_filled}  # App. C: "completion_date present"
+    reason: "You entered a binding completion date. DEADLINE_FIXED states the date and what counts as completion; statutory defences and the cure-period rules stay reserved."  # plain-language reason shown on the review screen
+
+  # --- SEL_PENALTY_CAPPED ------------------------------------------------------
+  - id: SEL_PENALTY_CAPPED                    # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    clause: PENALTY_CAPPED                    # clause added
+    when:                                     # App. C: "delay_penalty = true and penalty_cap present"
+      all:
+        - {field: delay_penalty, op: equals, value: true}
+        - {field: penalty_cap, op: is_filled}
+    reason: "You chose a delay penalty with a maximum. PENALTY_CAPPED applies CO 160–163 with the agreed rate and maximum; judicial reduction stays available."  # plain-language reason shown on the review screen
+
+  # --- SEL_PENALTY_UNCAPPED ----------------------------------------------------
+  - id: SEL_PENALTY_UNCAPPED                  # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    clause: PENALTY_UNCAPPED                  # clause added
+    when:                                     # App. C: "delay_penalty = true and penalty_cap null"
+      all:
+        - {field: delay_penalty, op: equals, value: true}
+        - {field: penalty_cap, op: is_empty}
+    reason: "You chose a delay penalty without a maximum. PENALTY_UNCAPPED applies CO 160–163 with the agreed rate; judicial reduction stays available."  # plain-language reason shown on the review screen
+
+  # --- SEL_PERMIT (proposal A) ---------------------------------------------------
+  - id: SEL_PERMIT                            # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: COMPLETION_PENALTY                 # topic 2
+    version: "1.0"                            # rule version
+    clause: PERMIT                            # clause added
+    when: {always: true}                      # proposal A: "always selected"
+    reason: "Every contract in this prototype includes the building permit clause. The Client obtains the permit; a late or refused permit extends the completion date without a delay penalty, and a final refusal allows termination with payment for the work done."  # plain-language reason shown on the review screen
+
+  # --- SEL_ACCEPTANCE_PROTOCOL -------------------------------------------------
+  - id: SEL_ACCEPTANCE_PROTOCOL               # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: ACCEPTANCE_DEFECTS                 # topic 3
+    version: "1.0"                            # rule version
+    clause: ACCEPTANCE_PROTOCOL               # clause added
+    when: {always: true}                      # App. C: "Always include both"
+    reason: "Every contract in this prototype includes the acceptance protocol. It records the delivery date, defects and reservations without waiving mandatory rights."  # plain-language reason shown on the review screen
+
+  # --- SEL_DEFECTS_STANDARD ----------------------------------------------------
+  - id: SEL_DEFECTS_STANDARD                  # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: ACCEPTANCE_DEFECTS                 # topic 3
+    version: "1.0"                            # rule version
+    clause: DEFECTS_STANDARD                  # clause added
+    when: {always: true}                      # App. C: "Always include both"
+    reason: "Every contract in this prototype includes the defects clause. It keeps the protected 60-day notice periods, free repair and the five-year limitation for building works."  # plain-language reason shown on the review screen
+
+  # --- SEL_LIABILITY_LAW -------------------------------------------------------
+  - id: SEL_LIABILITY_LAW                     # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: LIABILITY                          # topic 4
+    version: "1.0"                            # rule version
+    clause: LIABILITY_LAW                     # clause added
+    when: {field: liability_limit, op: equals, value: false}  # App. C: liability_limit = false
+    reason: "You chose statutory liability. LIABILITY_LAW adds no contractual cap or exclusion; CO 97–101 apply."  # plain-language reason shown on the review screen
+
+  # --- SEL_LIABILITY_CAP -------------------------------------------------------
+  - id: SEL_LIABILITY_CAP                     # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: LIABILITY                          # topic 4
+    version: "1.0"                            # rule version
+    clause: LIABILITY_CAP                     # clause added
+    when: {field: liability_limit, op: equals, value: true}  # App. C: liability_limit = true
+    reason: "You chose the narrow cap. LIABILITY_CAP limits only damages caused by the Contractor’s own slight negligence and keeps every exception that CO 100 requires or the product chooses."  # plain-language reason shown on the review screen
+
+  # --- SEL_TERMINATION_LAW -----------------------------------------------------
+  - id: SEL_TERMINATION_LAW                   # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: TERMINATION                        # topic 5
+    version: "1.0"                            # rule version
+    clause: TERMINATION_LAW                   # clause added
+    when: {field: termination_reasons, op: equals, value: false}  # App. C: termination_reasons = false
+    reason: "You chose not to add contractual termination grounds. TERMINATION_LAW keeps the statutory baseline, including termination by the Client under CO 377 against payment and full indemnity."  # plain-language reason shown on the review screen
+
+  # --- SEL_TERMINATION_FOR_CAUSE -----------------------------------------------
+  - id: SEL_TERMINATION_FOR_CAUSE             # rule ID
+    type: select                              # adds a clause
+    step: 3                                   # engine step
+    topic: TERMINATION                        # topic 5
+    version: "1.0"                            # rule version
+    clause: TERMINATION_FOR_CAUSE             # clause added
+    when: {field: termination_reasons, op: equals, value: true}  # App. C: termination_reasons = true
+    reason: "You chose to add contractual termination grounds. TERMINATION_FOR_CAUSE keeps the statutory baseline and adds the selected material breaches with a contractual notice and cure procedure."  # plain-language reason shown on the review screen
+
+  # ===== Step 5: final safety checks ===========================================
+
+  # --- R_CROSS (App. C), only the selection cardinality part (team decision) ----
+  # The metadata part of App. C is checked when the files are loaded instead (data_loader.py):
+  # a safety flag set to false stops the app, so such a clause can never reach a contract.
+  - id: R_CROSS                               # rule ID from App. C
+    type: error                               # blocks "Generate"
+    step: 5                                   # engine step (diagrams ch. 2)
+    category: PRODUCT                         # law packet page 12: selection cardinality is PRODUCT (D24)
+    topic: null                               # whole contract
+    version: "1.0"                            # rule version
+    citations: []                             # cardinality is a PRODUCT check, no statutory basis
+    message: "Internal check failed: a contract section received too many or too few clauses. Please report this problem to the team."  # shown only if the data files contain a mistake
+    cases:
+      - when: {always: true}                  # checked whenever clauses were selected
+        check: selection_cardinality          # number of clauses per slot is outside min/max (clauses.yaml "slots");
+                                              # reports the slot IDs instead of field IDs
