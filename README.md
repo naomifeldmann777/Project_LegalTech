@@ -10,14 +10,15 @@ art. 363 ff. Contract language: English.
 > incomplete sections and requires completion and legal review before use. It is not
 > legal advice. Use fictional data only.
 
-**Status:** all five topics are built (14 clauses, 30 rules): price and payment, completion
-date and delay penalty, acceptance and defects, liability, termination. Without a binding
-date, section 6 of the contract says that no date and no penalty were agreed. Every contract
-also contains the building permit clause PERMIT at the end of section 6; the warning W_PERMIT
-appears unless the permit is granted and final (law student's proposal A).
+**Status:** all five topics are built: price and payment, completion date and delay penalty,
+acceptance and defects, liability, termination (33 questions, 14 clauses, 31 rules, 47 legal
+citations). All texts are approved by the law student. Without a binding date, section 6 of
+the contract says that no date and no penalty were agreed; every contract also contains the
+building permit clause at the end of section 6.
 
-No AI is used inside the app: every decision comes from a written rule in `data/rules.yaml`
-with its legal source.
+No AI is used inside the app: every decision comes from a written rule in `data/rules.yaml`.
+Every chosen clause shows its legal basis (articles and court decisions), and every error
+and warning is marked LAW (required by law) or PRODUCT (a choice of this prototype).
 
 ---
 
@@ -38,8 +39,8 @@ source .venv/bin/activate
 streamlit run app.py
 ```
 
-The browser opens at <http://localhost:8501>. The app guides you through 8 short steps
-(one per section of `parameters.yaml`) with **Back** / **Next**; the sidebar lists every
+The browser opens at <http://localhost:8501>. The app guides you through 9 short steps
+(one per section of `parameters.yaml`, then **Check and review**) with **Back** / **Next**; the sidebar lists every
 step with its status (green tick, red mark with the number of errors, grey circle = not
 finished) and lets you jump to any of them. Errors appear below the question: a wrong
 answer at once, a missing answer once you have left its step. The last step, **Check and
@@ -49,8 +50,10 @@ like a sheet of paper, with every clause chosen by the rules highlighted and a *
 button that shows the answers it is based on, the reason and the legal basis. The tab
 **Legal sources** lists every article and court decision the contract relies on; **Check on
 Fedlex** loads the official text of each article from the federal law database and shows
-whether it still reads the same today as in the version the contract is based on (needs an
-internet connection; only the law's ID is sent, never any answers).
+whether it still reads the same today as in the version the contract is based on; for a
+changed article it names the paragraphs that were removed, added or reworded, and a demo
+switch simulates a change in the law (needs an internet connection; only the law's ID is
+sent, never any answers).
 Stop the app with `Ctrl+C`.
 
 After changing a YAML file in `data/`, restart the app (the files are loaded once).
@@ -62,8 +65,9 @@ source .venv/bin/activate
 python -m pytest -v
 ```
 
-All tests must pass. They cover the data files, the placeholders and rounding, every rule
-of the engine, the test scenarios P1–P33 and the Word generator.
+All tests must pass. They cover the data files (including typical YAML mistakes and the
+safety flags), the placeholders and rounding, every rule of the engine, the test scenarios
+P1–P33, the Word generator and the Fedlex check (with example law texts, no internet needed).
 
 Quick check of the data files only (useful after editing a YAML file):
 
@@ -93,9 +97,10 @@ checks.py                  the 5 special checks that rules.yaml refers to by nam
 placeholders.py            fills the {placeholders} of a clause; CHF / date formats; milestone rounding
 generator.py               fills the Word template and returns the contract as bytes
 law_check.py               checks on Fedlex whether the cited articles still read the same today
-data_loader.py             reads the 4 YAML files and checks them for mistakes
+data_loader.py             reads the 4 YAML files and checks them for mistakes (also refuses a clause
+                           whose safety flag is false)
 data/
-  sources.yaml             legal sources (S1, S2, S4, BGER) and citations: articles and court decisions
+  sources.yaml             legal sources (S1, S2, S4, SPA, BGER) and citations: articles and court decisions
   parameters.yaml          the questions: types, allowed answers, help texts, when shown / required
   clauses.yaml             topics, slots, the clause texts, derived texts (VAT sentence, milestone rows)
   rules.yaml               the rules: R_ (errors), W_ (warnings), SEL_ (clause selection)
@@ -123,7 +128,8 @@ answers (app.py) ──> engine.evaluate(answers, knowledge)
                         step 0  ignore inactive and unknown answers
                         step 1  input errors      R_SCOPE, R_REQUIRED, R_PRICE, R_PAY, R_DATE,
                                                   R_PEN_01, R_PEN_02, R_LIAB_VALUE, R_TERM       (uses checks.py)
-                        step 2  warnings          W_PRICE, W_CONSUMER, W_PEN, W_LIAB, W_CURE     (uses checks.py)
+                        step 2  warnings          W_PRICE, W_FIXED, W_CONSUMER, W_PEN, W_PERMIT,
+                                                  W_LIAB, W_CURE                                 (uses checks.py)
                                 -> stop here if step 1 found an error
                         step 3  select clauses    SEL_ rules
                         step 4  fill placeholders                                                (uses placeholders.py)
@@ -131,10 +137,14 @@ answers (app.py) ──> engine.evaluate(answers, knowledge)
                      ──> result: can_generate, errors, warnings, selected_clauses (review records), ...
                                        │
                      generator.generate_contract(result, answers) ──> contract.docx
+                     law_check.check_citations(...)  ──> Fedlex (only when "Check on Fedlex" is clicked)
 ```
 
-The legal knowledge is in the YAML files, not in the Python code. If the law changes,
-the law side changes `rules.yaml` or `clauses.yaml`, not the program.
+The legal knowledge is in the YAML files, not in the Python code: clause texts, rules,
+questions and sources change in YAML. Only a clause that needs a new place in the contract
+(a new slot in the Word template) or a new kind of special check needs a small change in
+Python (`templates/make_template.py` or `checks.py`, see section 6). When the law changes,
+the Fedlex check shows which cited articles are affected.
 
 ---
 
@@ -150,7 +160,8 @@ Every YAML entry has a comment; copy an existing entry and change it.
 
 ### Add a clause
 1. `data/clauses.yaml`: add the clause with `id`, `topic`, `slot`, `title`, `version`, `text`,
-   `inputs`, `citations`, `basis_note` and the six `metadata` flags.
+   `inputs`, `citations`, `basis_note` and the six `metadata` flags. All six flags must be
+   `true`: a clause that does not keep one of the protected legal positions stops the app.
 2. `data/rules.yaml`: add exactly one selection rule with the ID `SEL_` + clause ID,
    `type: select`, `step: 3`, `clause`, `when` and `reason`.
 3. If the clause goes into a new place of the contract, add the slot to `slots:` in
@@ -191,7 +202,7 @@ section. A new section in `sections:` becomes a new step (`title`, optional `int
 the user may choose several answers; a derived text then needs `join_with` in `clauses.yaml`.
 
 ### Add a test scenario
-Copy a file in `tests/scenarios/`, give it the next ID (e.g. `P16.yaml`), list the answers
+Copy a file in `tests/scenarios/`, give it the next ID (e.g. `P34.yaml`), list the answers
 that differ from `base_project.yaml` and the `expected` result. Write amounts in quotes
 (`"100000.00"`). `python -m pytest tests/test_scenarios.py -v` runs it.
 
@@ -212,8 +223,8 @@ Use fictional data only: what is typed into the hosted app is processed on Strea
 ## 8. Documents and team
 
 The legal specification (legal handoff), the diagrams (flowcharts, ER diagram), the
-10-week plan, the contract skeleton and the law student's decision packet are kept by
-the team outside this repository. Decisions and open questions are recorded in
-`docs/decision_log.md`.
+10-week plan, the contract skeleton, the law student's decision packet and proposals, and
+the team's decision list (the IDs D1–D42 in the comments) are kept by the team outside
+this repository.
 
 Team: one law student and two business informatics students (master course, Legal Tech).
