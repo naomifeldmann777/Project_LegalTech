@@ -390,8 +390,8 @@ def build_template():
     subtitle.runs[0].font.color.rgb = GREY  # grey
     subtitle.paragraph_format.space_after = Pt(14)  # space before the line
     add_border(subtitle._p.get_or_add_pPr(), "bottom", NAVY_HEX, 8, 10)  # a 1 pt dark blue line under the title block
-    note = add_text(doc, "Academic prototype for seminar demonstration. This document may contain incomplete sections "
-                         "and requires completion and legal review before use.", italic=True)  # law packet Task 13
+    note = add_text(doc, "Academic prototype for seminar demonstration. This document requires legal review "
+                         "before use.", italic=True)  # law packet Task 13; all sections are built, so no "incomplete" part
     note.alignment = WD_ALIGN_PARAGRAPH.CENTER  # centred
     note.runs[0].font.size = Pt(9)  # smaller than the text
     note.runs[0].font.color.rgb = GREY  # grey
