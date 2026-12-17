@@ -219,11 +219,6 @@ Use fictional data only: what is typed into the hosted app is processed on Strea
 
 ---
 
-## 8. Documents and team
-
-The legal specification (legal handoff), the diagrams (flowcharts, ER diagram), the
-10-week plan, the contract skeleton, the law student's decision packet and proposals, and
-the team's decision list (the IDs D1–D42 in the comments) are kept by the team outside
-this repository.
+## 8. Team
 
 Team: one law student and two business informatics students (master course, Legal Tech).
