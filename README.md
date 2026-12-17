@@ -207,18 +207,6 @@ that differ from `base_project.yaml` and the `expected` result. Write amounts in
 
 ---
 
-## 7. Deploy online (Streamlit Community Cloud)
-
-1. Push the code to GitHub.
-2. Go to <https://share.streamlit.io>, sign in with GitHub and choose **Create app**.
-3. Repository `naomifeldmann777/Project_LegalTech`, the branch to publish, main file `app.py`;
-   under **Advanced settings** choose Python **3.12**. Click **Deploy**.
-4. Share the app URL. Every push to that branch updates the app automatically.
-
-Use fictional data only: what is typed into the hosted app is processed on Streamlit's servers.
-
----
-
-## 8. Team
+## 7. Team
 
 Team: one law student and two business informatics students (master course, Legal Tech).
